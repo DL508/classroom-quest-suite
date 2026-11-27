@@ -82,7 +82,7 @@ A click-through demo (sample data, no sign-in) is published with GitHub Pages:
 
 **→ https://YOUR-USERNAME.github.io/classroom-quest-suite/**
 
-Every student and teacher view is reachable from the demo landing page. You can also open the files in [`demo/`](demo/) directly in a browser, or run the app locally and add `?demo=1` to any add-on route.
+Every student and teacher view is reachable from the demo landing page. You can also open the files in [`docs/`](docs/) directly in a browser (start with `docs/index.html`), or run the app locally and add `?demo=1` to any add-on route.
 
 ## Documentation
 

@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom Quest Suite — motivation that lives inside Google Classroom</title>
+<meta name="description" content="Seven gamified Google Classroom add-ons for grades 6–8. XP, badges, quests, and streaks that work inside your normal Classroom workflow — assign to a subject, attach to any post, pass grades back to your gradebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F6FC; --surface:#FFFFFF; --raise:#FBFCFF;
+    --ink:#16172A; --ink-soft:#565A78; --ink-faint:#8A8FAC;
+    --line:#E5E8F4; --line-2:#EEF1F9;
+    --brand:#5B4CE0; --brand-ink:#4636C4; --brand-wash:#EEEBFC;
+    --blue:#2F6FED;
+    /* per add-on accents */
+    --a-qb:#7C5CFF; --a-qm:#2F6FED; --a-eco:#1FA277; --a-sl:#F56A34;
+    --a-sqs:#DE982B; --a-mlu:#12A99A; --a-cc:#FB6A50;
+    --shadow:0 1px 2px rgba(20,22,50,.04),0 12px 32px -12px rgba(20,22,50,.14);
+    --shadow-lg:0 2px 4px rgba(20,22,50,.05),0 30px 60px -22px rgba(24,26,60,.30);
+    --r:18px; --maxw:1120px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;margin:0;letter-spacing:-.02em;line-height:1.08}
+  a{color:inherit}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .eyebrow{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+  .mono{font-family:'Space Mono',monospace}
+
+  /* ── progress track: the recurring signature ── */
+  .track{display:flex;gap:5px;align-items:center;margin:0 auto;padding:34px 0;max-width:var(--maxw)}
+  .track .seg{height:5px;flex:1;border-radius:3px;background:var(--line);transition:background .6s ease}
+  .track .seg.on{background:linear-gradient(90deg,var(--brand),var(--a-qm))}
+  .track .cap{font-family:'Space Mono',monospace;font-size:11px;color:var(--ink-faint);white-space:nowrap;padding-left:10px}
+
+  /* ── nav ── */
+  .nav{position:sticky;top:0;z-index:40;background:rgba(244,246,252,.82);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+  .nav__in{display:flex;align-items:center;gap:20px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;font-size:16.5px;letter-spacing:-.02em;text-decoration:none}
+  .brand .ring{width:26px;height:26px;flex:none}
+  .nav__links{display:flex;gap:26px;margin-left:12px}
+  .nav__links a{font-size:14px;color:var(--ink-soft);text-decoration:none;font-weight:500}
+  .nav__links a:hover{color:var(--ink)}
+  .nav__cta{margin-left:auto}
+  .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:14.5px;border:0;border-radius:11px;
+    padding:11px 18px;cursor:pointer;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+  .btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+  .btn--primary{background:var(--brand);color:#fff;box-shadow:0 8px 20px -8px rgba(91,76,224,.7)}
+  .btn--primary:hover{background:var(--brand-ink);transform:translateY(-1px)}
+  .btn--ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .btn--ghost:hover{border-color:#cfd4e8;transform:translateY(-1px)}
+  .btn--sm{padding:8px 13px;font-size:13.5px;border-radius:9px}
+
+  /* ── hero ── */
+  .hero{padding:64px 0 8px}
+  .hero__grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+  .hero__kicker{display:inline-flex;align-items:center;gap:9px;background:var(--brand-wash);color:var(--brand-ink);
+    font-weight:600;font-size:13px;padding:6px 13px;border-radius:999px;margin-bottom:20px}
+  .hero__kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+  .hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:700}
+  .hero h1 .u{background:linear-gradient(120deg,var(--brand),var(--a-qm));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero__sub{font-size:18.5px;color:var(--ink-soft);margin:20px 0 30px;max-width:33ch}
+  .hero__ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .hero__note{margin-top:18px;font-size:13.5px;color:var(--ink-faint);display:flex;align-items:center;gap:8px}
+
+  /* leveling assignment card (signature) */
+  .demoCard{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);overflow:hidden}
+  .demoCard__bar{height:6px;background:linear-gradient(90deg,var(--a-mlu),var(--a-qm))}
+  .demoCard__body{padding:22px 22px 24px}
+  .dc__top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .dc__subject{font-size:12px;font-weight:600;color:var(--a-mlu);background:#E4F6F3;padding:4px 10px;border-radius:999px}
+  .dc__type{font-family:'Space Mono';font-size:11px;color:var(--ink-faint);letter-spacing:.08em;text-transform:uppercase}
+  .dc__title{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .dc__meta{font-size:13px;color:var(--ink-faint);margin-top:3px}
+  .dc__rule{height:1px;background:var(--line-2);margin:18px 0}
+  .dc__quest{display:flex;align-items:center;gap:16px}
+  .ring{width:64px;height:64px;flex:none}
+  .ring__num{font-family:'Space Grotesk';font-weight:700;font-size:20px;fill:var(--ink)}
+  .dc__xp{flex:1}
+  .dc__xprow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);margin-bottom:7px}
+  .dc__xprow b{font-family:'Space Mono';color:var(--ink)}
+  .xpbar{height:10px;border-radius:999px;background:var(--line-2);overflow:hidden}
+  .xpbar>i{display:block;height:100%;width:38%;border-radius:999px;background:linear-gradient(90deg,var(--a-qb),var(--a-qm));transition:width 1.5s cubic-bezier(.2,.8,.2,1)}
+  .dc__badges{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;
+    background:var(--raise);border:1px solid var(--line);opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
+  .pill.show{opacity:1;transform:none}
+  .dc__caption{font-family:'Space Mono';font-size:11px;color:var(--ink-faint);text-align:center;padding:12px 0 0}
+
+  /* ── section frame ── */
+  .section{padding:56px 0}
+  .section__head{max-width:62ch;margin-bottom:36px}
+  .section__head h2{font-size:clamp(26px,3vw,36px);font-weight:700}
+  .section__head p{font-size:17px;color:var(--ink-soft);margin-top:14px}
+
+  /* ── workflow band ── */
+  .band{background:var(--ink);color:#fff;border-radius:28px;padding:44px;position:relative;overflow:hidden}
+  .band__eyebrow{color:#A9AEDA}
+  .band h2{color:#fff;font-size:clamp(24px,2.8vw,32px);margin:12px 0 8px;max-width:24ch}
+  .band p{color:#C6C9E6;max-width:52ch;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .chip{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    border-radius:12px;padding:11px 15px;font-size:14px;font-weight:500}
+  .chip svg{flex:none}
+  .band__foot{margin-top:26px;font-size:13.5px;color:#9DA2CE;display:flex;align-items:center;gap:8px}
+
+  /* ── steps ── */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow)}
+  .step__n{font-family:'Space Mono';font-weight:700;font-size:13px;color:var(--brand);letter-spacing:.1em}
+  .step h3{font-size:19px;margin:14px 0 8px}
+  .step p{font-size:14.5px;color:var(--ink-soft);margin:0}
+
+  /* ── add-on gallery ── */
+  .group__label{display:flex;align-items:baseline;gap:14px;margin:8px 0 20px}
+  .group__label h3{font-size:20px}
+  .group__label span{font-size:14px;color:var(--ink-faint)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);
+    display:flex;flex-direction:column;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease,box-shadow .2s}
+  .card.in{opacity:1;transform:none}
+  .card:hover{box-shadow:var(--shadow-lg);transform:translateY(-4px)}
+  .card--feature{grid-column:1 / -1;flex-direction:row;gap:32px;align-items:center;background:linear-gradient(180deg,#fff,#FBFAFF)}
+  .card__accent{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:20px;color:#fff}
+  .card__tag{font-family:'Space Mono';font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-left:auto}
+  .card h4{font-size:18.5px;margin:16px 0 6px}
+  .card--feature h4{font-size:24px}
+  .card__hook{font-size:14.5px;color:var(--ink-soft);margin:0 0 14px}
+  .card ul{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:7px}
+  .card li{font-size:13.5px;color:var(--ink);padding-left:20px;position:relative}
+  .card li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:2px;background:var(--_a,var(--brand))}
+  .card__actions{display:flex;gap:9px;margin-top:auto;flex-wrap:wrap}
+  .card--feature .card__side{flex:none;width:290px}
+  .card--feature .card__main{flex:1}
+
+  /* ── principles ── */
+  .principles{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+  .principle{padding:22px;border-radius:var(--r);background:var(--raise);border:1px solid var(--line)}
+  .principle h4{font-size:16px;margin:12px 0 6px}
+  .principle p{font-size:13.5px;color:var(--ink-soft);margin:0}
+  .principle .i{font-size:22px}
+
+  /* ── FAQ ── */
+  .faq{max-width:820px;margin:0 auto}
+  .q{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:12px;overflow:hidden}
+  .q__btn{width:100%;text-align:left;background:none;border:0;font:inherit;font-weight:600;font-size:16px;color:var(--ink);
+    padding:18px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .q__btn:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
+  .q__ic{font-family:'Space Mono';font-size:18px;color:var(--brand);transition:transform .25s}
+  .q[open] .q__ic{transform:rotate(45deg)}
+  .q__a{padding:0 20px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease}
+  .q[open] .q__a{padding:0 20px 20px;max-height:340px}
+  .q__a p{margin:0;font-size:15px;color:var(--ink-soft)}
+
+  /* ── IT callout ── */
+  .it{display:grid;grid-template-columns:1.3fr .7fr;gap:32px;align-items:center;background:var(--brand-wash);
+    border:1px solid #DAD3F7;border-radius:28px;padding:40px}
+  .it h2{font-size:28px;color:var(--brand-ink)}
+  .it p{color:#4a4570;margin:12px 0 0;font-size:15.5px}
+  .it__box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .it__box h4{font-size:14px;margin:0 0 12px;color:var(--ink)}
+  .it__box ul{margin:0;padding-left:18px;color:var(--ink-soft);font-size:13.5px;line-height:1.9}
+
+  /* ── footer ── */
+  .foot{border-top:1px solid var(--line);margin-top:64px;padding:44px 0 56px}
+  .foot__grid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .foot p{font-size:13.5px;color:var(--ink-faint);margin:8px 0 0;max-width:42ch}
+  .foot a{color:var(--brand-ink);text-decoration:none;font-weight:500}
+  .foot a:hover{text-decoration:underline}
+  .foot__links{display:flex;flex-direction:column;gap:8px;font-size:14px}
+
+  @media (max-width:900px){
+    .hero__grid{grid-template-columns:1fr;gap:36px}
+    .steps,.cards,.principles{grid-template-columns:1fr}
+    .card--feature{flex-direction:column;align-items:stretch}
+    .card--feature .card__side{width:auto}
+    .nav__links{display:none}
+    .it{grid-template-columns:1fr}
+    .band{padding:30px}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top">
+      <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#E5E8F4" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#5B4CE0" stroke-width="5" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="30" transform="rotate(-90 18 18)"/></svg>
+      Classroom Quest Suite
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#workflow">How it fits</a>
+      <a href="#addons">Add-ons</a>
+      <a href="#demos">Demos</a>
+      <a href="#faq">FAQ</a>
+      <a href="#it">For IT</a>
+    </nav>
+    <a class="btn btn--primary nav__cta" href="#demos">Try the demos</a>
+  </div>
+</header>
+
+<a id="top"></a>
+<section class="hero wrap">
+  <div class="hero__grid">
+    <div>
+      <span class="hero__kicker"><span class="dot"></span> Built for grades 6–8 · Google Classroom add-ons</span>
+      <h1>Turn everyday classwork into <span class="u">progress students can see.</span></h1>
+      <p class="hero__sub">Seven gamified add-ons — XP, badges, quests, and streaks — that live inside the Google Classroom you already run.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href="#demos">Explore the demos</a>
+        <a class="btn btn--ghost" href="#workflow">See how it fits your workflow</a>
+      </div>
+      <div class="hero__note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6 9 17l-5-5" stroke="#1FA277" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        No new gradebook, no new logins — it attaches to the posts you already make.
+      </div>
+    </div>
+
+    <div>
+      <div class="demoCard" id="heroCard" role="img" aria-label="A Google Classroom assignment card showing a student leveling up: an XP bar filling to 78 percent, reaching level 4, and earning an Evidence Ace badge.">
+        <div class="demoCard__bar"></div>
+        <div class="demoCard__body">
+          <div class="dc__top">
+            <span class="dc__subject">Math · Grade 6</span>
+            <span class="dc__type">Assignment</span>
+          </div>
+          <div class="dc__title">Ratios &amp; Proportional Reasoning</div>
+          <div class="dc__meta">Due Friday · 100 points · QuestBoard attached</div>
+          <div class="dc__rule"></div>
+          <div class="dc__quest">
+            <svg class="ring" viewBox="0 0 42 42" aria-hidden="true">
+              <circle cx="21" cy="21" r="17" fill="none" stroke="#EEF1F9" stroke-width="5"/>
+              <circle id="ringArc" cx="21" cy="21" r="17" fill="none" stroke="#7C5CFF" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="107" stroke-dashoffset="107" transform="rotate(-90 21 21)"/>
+              <text id="ringNum" class="ring__num" x="21" y="27" text-anchor="middle">3</text>
+            </svg>
+            <div class="dc__xp">
+              <div class="dc__xprow"><span>Level progress</span><span><b id="xpNum">210</b> XP</span></div>
+              <div class="xpbar"><i id="xpFill"></i></div>
+            </div>
+          </div>
+          <div class="dc__badges">
+            <span class="pill" id="pill1">🧾 Evidence Ace</span>
+            <span class="pill" id="pill2">🔥 5-day streak</span>
+          </div>
+        </div>
+        <div class="dc__caption">the same assignment — now with progress</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="track" id="track1" aria-hidden="true">
+  <span class="seg on"></span><span class="seg on"></span><span class="seg on"></span><span class="seg on"></span><span class="seg on"></span>
+  <span class="seg"></span><span class="seg"></span><span class="seg"></span>
+  <span class="cap">one XP track · seven ways to earn</span>
+</div></div>
+
+<!-- WORKFLOW -->
+<section class="section wrap" id="workflow">
+  <div class="band">
+    <div class="band__eyebrow eyebrow">Inside your workflow</div>
+    <h2>It works the way Classroom already works.</h2>
+    <p>Every add-on installs as a Classroom attachment. You add it to a post the same way you add a file or a link — then teach exactly as you do now.</p>
+    <div class="chips">
+      <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="#B9BEEA" stroke-width="2" stroke-linecap="round"/></svg> Assign to a specific subject</span>
+      <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#B9BEEA" stroke-width="2"/><path d="M8 10h8M8 14h5" stroke="#B9BEEA" stroke-width="2" stroke-linecap="round"/></svg> Attach to assignments &amp; quizzes</span>
+      <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#B9BEEA" stroke-width="2"/><path d="M9.5 10a2.5 2.5 0 1 1 3.2 2.4c-.7.3-.7.6-.7 1.1" stroke="#B9BEEA" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1" fill="#B9BEEA"/></svg> Attach to questions</span>
+      <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 4h9l3 3v13H6z" stroke="#B9BEEA" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h6M9 16h6" stroke="#B9BEEA" stroke-width="2" stroke-linecap="round"/></svg> Attach to materials</span>
+      <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 9v6h4l6 4V5L8 9H4z" stroke="#B9BEEA" stroke-width="2" stroke-linejoin="round"/></svg> Attach to announcements</span>
+      <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12h6l2-5 3 10 2-5h3" stroke="#8FE3C8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Grades pass back to your gradebook</span>
+    </div>
+    <div class="band__foot">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2 3 7v6c0 5 3.5 8 9 9 5.5-1 9-4 9-9V7l-9-5z" stroke="#8FE3C8" stroke-width="2" stroke-linejoin="round"/></svg>
+      For supported attachments, a point value flows straight into Classroom as a draft grade you review before returning.
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section wrap">
+  <div class="section__head">
+    <div class="eyebrow">Three steps</div>
+    <h2>Set it up once. It runs on its own.</h2>
+    <p>The whole point is that you don't change your routine. Here's the entire lift.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step__n">STEP 01</div>
+      <h3>Attach it to a post</h3>
+      <p>When you create an assignment, quiz, question, material, or announcement, choose the add-on from the attachment menu — and set a point value if you want grades passed back.</p>
+    </div>
+    <div class="step">
+      <div class="step__n">STEP 02</div>
+      <h3>Students learn inside Classroom</h3>
+      <p>They open the post like any other. The add-on renders right there — earning XP, unlocking chapters or skills, keeping a streak — without leaving Classroom or signing in anywhere new.</p>
+    </div>
+    <div class="step">
+      <div class="step__n">STEP 03</div>
+      <h3>Progress and grades sync back</h3>
+      <p>Your teacher console shows levels, mastery, and gentle intervention flags. Supported attachments push a draft grade to your gradebook for you to review and return.</p>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="track" aria-hidden="true">
+  <span class="seg on"></span><span class="seg on"></span><span class="seg on"></span>
+  <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+  <span class="cap">the add-ons</span>
+</div></div>
+
+<!-- ADD-ONS -->
+<section class="section wrap" id="addons">
+  <div class="section__head">
+    <div class="eyebrow">Seven add-ons, one engine</div>
+    <h2>A progression layer, three quest games, and three subject worlds.</h2>
+    <p>Everything feeds the same XP, level, and badge system — so a class can mix and match without students juggling seven different scorecards.</p>
+  </div>
+
+  <!-- Progression layer -->
+  <div class="group__label"><h3>The progression layer</h3><span>the backbone every add-on plugs into</span></div>
+  <div class="cards" id="demos">
+    <article class="card card--feature" style="--_a:var(--a-qb)">
+      <div class="card__main">
+        <div class="dc__top" style="margin-bottom:0">
+          <div class="card__accent" style="background:var(--a-qb)">🎯</div>
+          <span class="card__tag">Any subject · any post</span>
+        </div>
+        <h4>QuestBoard</h4>
+        <p class="card__hook">The motivation layer that wraps Classroom instead of replacing it. XP for completing, revising, collaborating, and improving; a gentle level curve with titles; academic and behavior badges; and private, per-student mastery — no leaderboards anywhere.</p>
+        <ul>
+          <li>Drag-and-drop quest builder turns your existing posts into a path</li>
+          <li>Auto-award XP from the grades and rubric scores you already give</li>
+          <li>Class progress view with quiet intervention flags — never public shame</li>
+        </ul>
+        <div class="card__actions">
+          <a class="btn btn--primary btn--sm demo" data-route="/questboard?demo=1" href="questboard-student-demo.html">Student demo</a>
+          <a class="btn btn--ghost btn--sm demo" data-route="/questboard/builder?demo=1" href="questboard-teacher-console-demo.html">Teacher console</a>
+        </div>
+      </div>
+      <div class="card__side">
+        <div class="demoCard" style="box-shadow:var(--shadow)">
+          <div class="demoCard__bar" style="background:linear-gradient(90deg,var(--a-qb),var(--a-qm))"></div>
+          <div class="demoCard__body" style="padding:18px">
+            <div class="dc__xprow" style="font-size:12px"><span class="mono">LVL 4 · Pathfinder</span><span class="mono">780 XP</span></div>
+            <div class="xpbar" style="margin-top:8px"><i style="width:64%"></i></div>
+            <div class="dc__badges" style="margin-top:14px">
+              <span class="pill show">📖 Close Reader</span><span class="pill show">🤝 Team Player</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Quest games -->
+  <div class="group__label" style="margin-top:40px"><h3>Quest games</h3><span>cooperative challenges that feed the same XP</span></div>
+  <div class="cards">
+    <article class="card" style="--_a:var(--a-qm)">
+      <div class="dc__top" style="margin-bottom:0"><div class="card__accent" style="background:var(--a-qm)">🗺️</div><span class="card__tag">Any subject</span></div>
+      <h4>QuestMap</h4>
+      <p class="card__hook">A 3–5 stop skill-tree for a unit. Each stop unlocks only when Classroom confirms the previous grade cleared your threshold.</p>
+      <ul>
+        <li>Nodes gate on real grades (default 80%)</li>
+        <li>Final stop branches into mastery paths</li>
+        <li>Grade passback on the finish line</li>
+      </ul>
+      <div class="card__actions">
+        <a class="btn btn--primary btn--sm demo" data-route="/questmap?demo=1" href="questmap-demo.html">Student demo</a>
+        <a class="btn btn--ghost btn--sm demo" data-route="/dashboard" href="dashboard-demo.html">Teacher dashboard</a>
+      </div>
+    </article>
+    <article class="card" style="--_a:var(--a-eco)">
+      <div class="dc__top" style="margin-bottom:0"><div class="card__accent" style="background:var(--a-eco)">🌿</div><span class="card__tag">Whole class</span></div>
+      <h4>EcoRealm</h4>
+      <p class="card__hook">A living class world pinned to the Classwork tab. It grows only from collective wins — never from any one student pulling ahead.</p>
+      <ul>
+        <li>Resources drop for on-time streaks &amp; revision waves</li>
+        <li>The class votes on what to build next</li>
+        <li>No individual ranking, by design</li>
+      </ul>
+      <div class="card__actions">
+        <a class="btn btn--primary btn--sm demo" data-route="/ecorealm?demo=1" href="ecorealm-demo.html">Class-world demo</a>
+        <a class="btn btn--ghost btn--sm demo" data-route="/dashboard" href="dashboard-demo.html">Teacher dashboard</a>
+      </div>
+    </article>
+    <article class="card" style="--_a:var(--a-sl)">
+      <div class="dc__top" style="margin-bottom:0"><div class="card__accent" style="background:var(--a-sl)">⚔️</div><span class="card__tag">Live · teams of 3</span></div>
+      <h4>Squad-Lock</h4>
+      <p class="card__hook">A synchronous boss battle where each teammate holds a different piece. Nobody can solve it alone — interdependence is built in.</p>
+      <ul>
+        <li>Auto-formed squads with distinct roles</li>
+        <li>One shared grade passes back to all three</li>
+        <li>Great for review days and test prep</li>
+      </ul>
+      <div class="card__actions">
+        <a class="btn btn--primary btn--sm demo" data-route="/squadlock?demo=1&role=decoder" href="squadlock-demo.html">Student demo</a>
+        <a class="btn btn--ghost btn--sm demo" data-route="/dashboard" href="dashboard-demo.html">Teacher dashboard</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- Subject add-ons -->
+  <div class="group__label" style="margin-top:40px"><h3>Subject worlds</h3><span>purpose-built for ELA, math, and advisory</span></div>
+  <div class="cards">
+    <article class="card" style="--_a:var(--a-sqs)">
+      <div class="dc__top" style="margin-bottom:0"><div class="card__accent" style="background:var(--a-sqs)">📖</div><span class="card__tag">ELA</span></div>
+      <h4>Story Quest Studio</h4>
+      <p class="card__hook">A unit becomes a story arc. Students earn plot points for reading, writing, and — especially — revising their way through the chapters.</p>
+      <ul>
+        <li>Chapters unlock as students finish each one</li>
+        <li>Badges for comprehension, vocabulary &amp; craft</li>
+        <li>Optional book-group team quests</li>
+      </ul>
+      <div class="card__actions">
+        <a class="btn btn--primary btn--sm demo" data-route="/storyquest?demo=1" href="storyquest-student-demo.html">Student demo</a>
+        <a class="btn btn--ghost btn--sm demo" data-route="/storyquest?demo=1&view=teacher" href="storyquest-teacher-demo.html">Teacher console</a>
+      </div>
+    </article>
+    <article class="card" style="--_a:var(--a-mlu)">
+      <div class="dc__top" style="margin-bottom:0"><div class="card__accent" style="background:var(--a-mlu)">🧮</div><span class="card__tag">Math</span></div>
+      <h4>Math Level-Up Engine</h4>
+      <p class="card__hook">Standards become a skill tree. Practice earns XP and streaks; each unit ends with a boss level; and a recovery path opens automatically when someone needs it.</p>
+      <ul>
+        <li>Assign support, core, or advanced paths per student</li>
+        <li>Boss checkpoints at unit mastery</li>
+        <li>Growth tracked by standard and strand</li>
+      </ul>
+      <div class="card__actions">
+        <a class="btn btn--primary btn--sm demo" data-route="/mathlevelup?demo=1" href="mathlevelup-student-demo.html">Student demo</a>
+        <a class="btn btn--ghost btn--sm demo" data-route="/mathlevelup?demo=1&view=teacher" href="mathlevelup-teacher-demo.html">Teacher console</a>
+      </div>
+    </article>
+    <article class="card" style="--_a:var(--a-cc)">
+      <div class="dc__top" style="margin-bottom:0"><div class="card__accent" style="background:var(--a-cc)">🫂</div><span class="card__tag">Advisory · SEL</span></div>
+      <h4>Character &amp; Crew</h4>
+      <p class="card__hook">Advisory, gamified around growth instead of grades. Students join a crew, build habit streaks, and reflect privately — the only ranking is team versus team.</p>
+      <ul>
+        <li>Habits, reflections &amp; goal check-ins</li>
+        <li>SEL badges: empathy, leadership, kindness</li>
+        <li>Reflections stay private to student &amp; advisor</li>
+      </ul>
+      <div class="card__actions">
+        <a class="btn btn--primary btn--sm demo" data-route="/charactercrew?demo=1" href="charactercrew-student-demo.html">Student demo</a>
+        <a class="btn btn--ghost btn--sm demo" data-route="/charactercrew?demo=1&view=teacher" href="charactercrew-teacher-demo.html">Advisor console</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section class="section wrap">
+  <div class="section__head">
+    <div class="eyebrow">Designed for a classroom, not an arcade</div>
+    <h2>Motivation you can feel good about.</h2>
+  </div>
+  <div class="principles">
+    <div class="principle"><div class="i">🏳️</div><h4>No leaderboards</h4><p>Progress is measured against a student's own last effort — never ranked against classmates.</p></div>
+    <div class="principle"><div class="i">🔒</div><h4>Private by default</h4><p>Mastery detail and advisory reflections are visible only to the student and you. They never appear in any class view.</p></div>
+    <div class="principle"><div class="i">🌱</div><h4>Effort over speed</h4><p>Revising, persisting, and helping a peer earn as much as getting it right the first time.</p></div>
+    <div class="principle"><div class="i">🧩</div><h4>Built for neurodivergent learners</h4><p>Always-visible next steps, streaks that forgive a missed day, optional timers, and student-controlled bigger buttons, reduced motion, easier-reading text, and calm mode — grounded in UDL and WCAG 2.2.</p></div>
+    <div class="principle"><div class="i">🏫</div><h4>Your data stays put</h4><p>It runs in your school's own Google Cloud project and Workspace — no third-party data broker in the middle.</p></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section wrap" id="faq">
+  <div class="section__head" style="text-align:center;margin-left:auto;margin-right:auto">
+    <div class="eyebrow">Questions teachers ask</div>
+    <h2>The short answers.</h2>
+  </div>
+  <div class="faq">
+    <details class="q"><summary class="q__btn">Do I have to change how I grade?<span class="q__ic">+</span></summary><div class="q__a"><p>No. You grade in Classroom exactly as you do now. For supported attachments, the add-on can send a point value back as a <em>draft</em> grade — you always review and return it yourself. If you'd rather not use grade passback, leave the point value off and everything still works.</p></div></details>
+    <details class="q"><summary class="q__btn">Which subjects and grades is this for?<span class="q__ic">+</span></summary><div class="q__a"><p>It's tuned for grades 6–8. QuestBoard and the three quest games work in any subject; Story Quest Studio is built for ELA, Math Level-Up Engine for math, and Character &amp; Crew for advisory or homeroom. You can assign each add-on to a specific subject during setup.</p></div></details>
+    <details class="q"><summary class="q__btn">How do students sign in?<span class="q__ic">+</span></summary><div class="q__a"><p>They don't sign in to anything new. Students open the post inside Google Classroom and the add-on loads right there using their existing school Google account.</p></div></details>
+    <details class="q"><summary class="q__btn">Is student data private?<span class="q__ic">+</span></summary><div class="q__a"><p>Yes. The suite runs inside your school's own Google Cloud project and Google Workspace for Education. There are no public leaderboards, individual mastery is private to each student, and advisory reflections are never exposed in any teacher-facing class list.</p></div></details>
+    <details class="q"><summary class="q__btn">Does it work for students with ADHD, autism, dyslexia, or an IEP?<span class="q__ic">+</span></summary><div class="q__a"><p>It's designed to. Every view shows a single "your next step," so a student never has to work out what to do. Streaks forgive one missed day instead of resetting to zero. Timers are optional. And students can switch on bigger buttons, reduced motion, an easier-reading typeface with wider spacing, or a calm mode themselves, with no login and no teacher setup. The design follows the CAST Universal Design for Learning guidelines and WCAG 2.2, and our inclusive-design guide maps each feature to the research behind it and to common IEP/504 accommodations.</p></div></details>
+    <details class="q"><summary class="q__btn">What does our school need to run it?<span class="q__ic">+</span></summary><div class="q__a"><p>Google Workspace for Education with the Teaching &amp; Learning or Education Plus edition (that's what unlocks Classroom add-ons), and a Google Cloud project for your IT team to deploy the app and publish it to your domain. The full runbook is linked below.</p></div></details>
+  </div>
+</section>
+
+<!-- IT -->
+<section class="section wrap" id="it">
+  <div class="it">
+    <div>
+      <div class="eyebrow" style="color:#6E63C9">For your IT administrator</div>
+      <h2>Ready to deploy on Google Cloud.</h2>
+      <p>The suite ships as a single Node.js app your IT team hosts in your own Google Cloud project and publishes to Classroom through the Google Workspace Marketplace. Two step-by-step guides cover the whole process — deploying the app and this landing page, wiring the OAuth scopes, and installing the add-ons to the right org units.</p>
+      <div class="card__actions" style="margin-top:22px">
+        <a class="btn btn--primary" href="https://github.com/YOUR-USERNAME/classroom-quest-suite/tree/main/docs">App deployment guide</a>
+        <a class="btn btn--ghost" href="https://github.com/YOUR-USERNAME/classroom-quest-suite/tree/main/docs">Publish this page</a>
+        <a class="btn btn--ghost" href="https://github.com/YOUR-USERNAME/classroom-quest-suite/blob/main/docs/INCLUSIVE-DESIGN.md">Inclusive-design guide</a>
+      </div>
+    </div>
+    <div class="it__box">
+      <h4>AT A GLANCE</h4>
+      <ul>
+        <li>Google Workspace for Education (Teaching &amp; Learning or Education Plus)</li>
+        <li>A Google Cloud project with billing enabled</li>
+        <li>App Engine or Cloud Run + Firestore</li>
+        <li>Marketplace SDK listing, installed &amp; marked trusted</li>
+        <li>Custom domain with managed SSL</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div>
+      <a class="brand" href="#top" style="font-size:16px">
+        <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#E5E8F4" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#5B4CE0" stroke-width="5" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="30" transform="rotate(-90 18 18)"/></svg>
+        Classroom Quest Suite
+      </a>
+      <p>Gamified Google Classroom add-ons for grades 6–8, built to run inside the workflow teachers already use.</p>
+    </div>
+    <div class="foot__links">
+      <strong style="font-family:'Space Grotesk';font-size:14px">Explore</strong>
+      <a href="#demos">Student &amp; teacher demos</a>
+      <a href="#workflow">How it fits Classroom</a>
+      <a href="#it">Deployment guides</a>
+    </div>
+    <div class="foot__links">
+      <strong style="font-family:'Space Grotesk';font-size:14px">Learn more</strong>
+      <a href="https://www.youtube.com/watch?v=feAahFti-BA" target="_blank" rel="noopener">Google I/O: Building Education Apps with Google</a>
+      <a href="https://developers.google.com/classroom/eng/add-ons" target="_blank" rel="noopener">Classroom add-ons documentation</a>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:28px"><p style="font-size:12.5px">Google Classroom and Google Workspace are trademarks of Google LLC. This suite is an independent add-on deployed in your school's own Google Cloud environment.</p></div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── Hero card: one-time level-up on load ──
+  function playHero(){
+    var fill=document.getElementById('xpFill'), arc=document.getElementById('ringArc'),
+        num=document.getElementById('ringNum'), xpNum=document.getElementById('xpNum');
+    if(!fill) return;
+    if(reduce){ fill.style.transition='none'; arc.style.transition='none';
+      fill.style.width='78%'; arc.setAttribute('stroke-dashoffset','24'); num.textContent='4'; xpNum.textContent='340';
+      document.getElementById('pill1').classList.add('show'); document.getElementById('pill2').classList.add('show'); return; }
+    setTimeout(function(){ fill.style.width='78%'; arc.style.transition='stroke-dashoffset 1.5s cubic-bezier(.2,.8,.2,1)'; arc.setAttribute('stroke-dashoffset','24'); },350);
+    // count XP up
+    var start=210,end=340,t0=null;
+    setTimeout(function(){ requestAnimationFrame(function step(ts){ if(!t0)t0=ts; var p=Math.min(1,(ts-t0)/1400);
+      xpNum.textContent=Math.round(start+(end-start)*p); if(p<1)requestAnimationFrame(step); }); },350);
+    setTimeout(function(){ num.textContent='4'; num.animate&&num.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:400,easing:'ease-out'}); },1500);
+    setTimeout(function(){ document.getElementById('pill1').classList.add('show'); },1700);
+    setTimeout(function(){ document.getElementById('pill2').classList.add('show'); },1950);
+  }
+  playHero();
+
+  // ── Scroll reveal for add-on cards ──
+  var cards=document.querySelectorAll('.card');
+  if(reduce || !('IntersectionObserver' in window)){ cards.forEach(function(c){c.classList.add('in');}); }
+  else{ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:.15});
+    cards.forEach(function(c){io.observe(c);}); }
+
+  // ── FAQ: native <details>, but keep only one open for tidiness ──
+  var qs=document.querySelectorAll('.q');
+  qs.forEach(function(d){ d.addEventListener('toggle',function(){ if(d.open) qs.forEach(function(o){ if(o!==d)o.open=false; }); }); });
+
+  // ── Local-preview convenience: when opened as a file:// (not hosted),
+  //    point demo buttons at the standalone demo HTML exports sitting beside
+  //    this page. When hosted by the app these root-relative routes work as-is. ──
+  if(location.protocol==='file:'){
+    var map={
+      '/questboard?demo=1':'questboard-student-demo.html',
+      '/questboard/builder?demo=1':'questboard-teacher-console-demo.html',
+      '/questmap?demo=1':'questmap-demo.html',
+      '/ecorealm?demo=1':'ecorealm-demo.html',
+      '/squadlock?demo=1&role=decoder':'squadlock-demo.html',
+      '/storyquest?demo=1':'storyquest-student-demo.html',
+      '/storyquest?demo=1&view=teacher':'storyquest-teacher-demo.html',
+      '/mathlevelup?demo=1':'mathlevelup-student-demo.html',
+      '/mathlevelup?demo=1&view=teacher':'mathlevelup-teacher-demo.html',
+      '/charactercrew?demo=1':'charactercrew-student-demo.html',
+      '/charactercrew?demo=1&view=teacher':'charactercrew-teacher-demo.html',
+      '/dashboard':'dashboard-demo.html'
+    };
+    document.querySelectorAll('a.demo').forEach(function(a){
+      var r=a.getAttribute('data-route'); if(map[r]) a.setAttribute('href',map[r]);
+    });
+  }
+})();
+</script>
+</body>
+</html>

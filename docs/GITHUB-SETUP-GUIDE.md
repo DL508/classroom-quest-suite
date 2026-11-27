@@ -32,7 +32,7 @@ No command line is required — the main path uses GitHub's website uploader. A 
 2. On your empty repo page, click **"uploading an existing file"** (the link in the quick-setup box). If you don't see it, go to **Add file → Upload files**.
 3. Open the unzipped `classroom-quest-suite` folder, **select everything inside it** (not the folder itself — its contents), and **drag it all** onto the upload page. Subfolders upload too.
    - If your browser won't drag folders, drag the files you can, then use **Add file → Upload files** again for each subfolder. (The Git path in Part 7 avoids this entirely.)
-   - The hidden files (`.gitignore`, `.github/`) matter — most browsers include them when you drag the whole contents. If `.github/` didn't make it, upload that folder separately; it enables the demo and the automated check.
+   - GitHub's web uploader **silently skips folders whose names start with a dot** (like `.github/`). That's fine — the live demo does **not** need it. The `.github/` folder only adds an optional automated test badge; if you want it, add it later with **Add file → Upload files** and drag in just that folder, or use the Git path in Part 7 (which uploads everything).
 4. At the bottom, in **Commit changes**, type `Initial commit` and click **Commit changes**.
 5. Refresh — your files and the README (with its banner and screenshots) now show on the repo home page.
 
@@ -59,17 +59,17 @@ The **About** box is the short summary that appears at the top-right of your rep
 
 ## Part 4 — Turn on the live demo (GitHub Pages)
 
-The repo includes a ready-made demo in the `demo/` folder and a workflow that publishes it automatically.
+The interactive demo lives in the **`docs/`** folder. Publishing it is three clicks — no workflow, no Actions.
 
 1. In your repo, go to **Settings → Pages** (left sidebar).
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. That's it. The included workflow (`.github/workflows/pages.yml`) runs and publishes the demo. Watch it under the **Actions** tab; when the "Deploy demo to GitHub Pages" run finishes (green check, ~1–2 min), your demo is live at:
+2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+3. Two dropdowns appear below. Set **Branch: `main`** and **Folder: `/docs`**, then click **Save**.
+4. Wait about 1 minute, then reload the Pages screen — a banner appears: *"Your site is live at …"*. Your demo is at:
    **`https://YOUR-USERNAME.github.io/classroom-quest-suite/`**
-4. Open it and click a few **Student demo** / **Teacher console** buttons to confirm. Then paste that URL into the **About → Website** field (Part 3.3) if you haven't.
+   (the full path including `/classroom-quest-suite/` — the bare `YOUR-USERNAME.github.io` will 404).
+5. Open it and click a few **Student demo** / **Teacher console** buttons to confirm. Paste that URL into **About → Website** (Part 3.3).
 
-> If the Actions tab shows a red X, open the run to see why. The most common cause is that the `.github/` folder didn't upload in Part 2 — re-upload it.
-
----
+> **Why /docs and not "GitHub Actions"?** Both work, but "Deploy from a branch → /docs" needs nothing hidden and no workflow run — the simplest, most reliable path for a static demo. The "Get started with GitHub Actions" cards and the "GitHub Pages Jekyll / Static HTML" suggestions are generic starters; you do **not** need any of them.
 
 ## Part 5 — Publish version 1.0.0 (a release with a tag)
 
@@ -127,10 +127,10 @@ If you're comfortable installing one tool, this uploads everything — hidden fi
 - [ ] Repo created, **Public**, named `classroom-quest-suite` (Part 1)
 - [ ] All files uploaded, including the `.github/` folder (Part 2)
 - [ ] **About** description, website, and topics set (Part 3)
-- [ ] **Pages → Source: GitHub Actions**; demo is live (Part 4)
+- [ ] **Pages → Deploy from a branch → main → /docs**; demo is live (Part 4)
 - [ ] **v1.0.0** release published, app zip attached (Part 5)
 - [ ] `YOUR-USERNAME` replaced everywhere (Part 6)
-- [ ] CI check is green under the **Actions** tab
+- [ ] (Optional) `.github/` uploaded for the CI check
 
 ---
 

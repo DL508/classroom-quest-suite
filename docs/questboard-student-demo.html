@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuestBoard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1424; --panel:#1A2138; --panel2:#212a45; --line:#2B3454;
+    --ink:#E9ECF6; --muted:#96A0C4;
+    --accent:#7C5CFF; --accent-soft:#B7A6FF;
+    --ok:#37C989; --warn:#FFB020; --lock:#5A648A;
+    --xp:#FFC64F;
+  }
+  [data-theme="forest"]{--accent:#21A67A;--accent-soft:#7BE0BC;--bg:#0C1A16;--panel:#12261F;--panel2:#173026;--line:#204536}
+  [data-theme="ember"] {--accent:#FF7847;--accent-soft:#FFB394;--bg:#1B1210;--panel:#2A1B16;--panel2:#33211a;--line:#4A2E22}
+  [data-theme="ocean"] {--accent:#2F6FED;--accent-soft:#9DBEFF;--bg:#0C1526;--panel:#132038;--panel2:#182844;--line:#213B63}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.01em;margin:0}
+  .wrap{max-width:820px;margin:0 auto;padding:18px 18px 60px}
+  .eyebrow{color:var(--accent-soft);font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+  .muted{color:var(--muted)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+  .row{display:flex;gap:14px;align-items:center}
+  .btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;background:var(--accent);color:#fff;cursor:pointer}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .chip{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--panel2);border:1px solid var(--line)}
+
+  /* Hero */
+  .hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .avatar{width:74px;height:74px;border-radius:20px;display:grid;place-items:center;font-size:38px;
+          background:radial-gradient(circle at 30% 25%,var(--accent-soft),var(--accent));box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .lvlring{position:relative;width:74px;height:74px;flex:none}
+  .lvlring svg{transform:rotate(-90deg)}
+  .lvlring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:24px}
+  .xpbar{height:12px;border-radius:999px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+  .xpbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--xp),var(--accent));width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+
+  /* Quest map */
+  .qnode{display:flex;gap:12px;align-items:flex-start;padding:8px 0;position:relative}
+  .qpip{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:18px;background:var(--panel2);border:2px solid var(--line)}
+  .qnode.done .qpip{border-color:var(--ok);background:rgba(55,201,137,.15)}
+  .qnode.active .qpip{border-color:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+  .qnode.locked{opacity:.5}
+  .qbody b{font-size:14px}
+  .qbody .meta{font-size:12px;color:var(--muted)}
+  .connector{position:absolute;left:19px;top:44px;width:2px;height:22px;background:var(--line)}
+
+  /* Badges */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .badge{border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;background:var(--panel2)}
+  .badge .ico{font-size:26px;line-height:1.3}
+  .badge .bn{font-size:11px;font-weight:600;margin-top:4px}
+  .badge.locked{opacity:.38;filter:grayscale(.7)}
+  .badge.locked .ico{filter:grayscale(1)}
+  .fam{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:10px 0 6px}
+
+  /* Mastery */
+  .mrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .mrow .mname{flex:1;font-size:13px}
+  .mbar{width:130px;height:8px;border-radius:999px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+  .mbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
+  .mpct{width:38px;text-align:right;font-size:12px;font-weight:600;color:var(--muted)}
+  .privacy{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+
+  /* Team goals */
+  .goal .gbar{height:14px;border-radius:999px;background:var(--panel2);overflow:hidden;border:1px solid var(--line);margin-top:6px}
+  .goal .gbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-soft),var(--accent))}
+
+  /* Theme + avatar picker */
+  .swatches{display:flex;gap:8px;flex-wrap:wrap}
+  .sw{width:30px;height:30px;border-radius:9px;cursor:pointer;border:2px solid transparent}
+  .sw.sel{border-color:#fff}
+  .sprites{display:flex;gap:6px;flex-wrap:wrap}
+  .sprite{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:var(--panel2);border:1px solid var(--line);cursor:pointer}
+  .sprite.sel{border-color:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 50%,transparent)}
+
+  /* Toast + confetti */
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120%);z-index:60;
+         background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:12px 16px;min-width:240px;
+         box-shadow:0 12px 40px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  #toast .t{font-family:'Space Grotesk';font-weight:700}
+  #toast .b{font-size:13px;color:var(--muted);margin-top:2px}
+  .demoflag{position:fixed;top:8px;right:8px;font-size:11px;background:#241B4D;color:var(--accent-soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px;z-index:5}
+</style>
+<script src="a11y.js" defer></script>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="toast"><div class="t"></div><div class="b"></div></div>
+<div id="demoflag" class="demoflag" style="display:none">Preview mode</div>
+
+<div class="wrap">
+  <div class="eyebrow">QuestBoard</div>
+  <h1 style="font-size:22px;margin:2px 0 2px">Your progress</h1>
+  <p class="muted" style="margin:0 0 8px;font-size:13px">Everything you earn by learning — all in one place.</p>
+
+  <!-- HERO -->
+  <div class="panel hero">
+    <div class="avatar" id="avatar">🦊</div>
+    <div class="lvlring">
+      <svg width="74" height="74"><circle cx="37" cy="37" r="31" stroke="var(--line)" stroke-width="6" fill="none"/>
+        <circle id="ring" cx="37" cy="37" r="31" stroke="var(--accent)" stroke-width="6" fill="none"
+                stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="195"/></svg>
+      <div class="num" id="lvlnum">1</div>
+    </div>
+    <div style="flex:1;min-width:220px">
+      <div class="row" style="justify-content:space-between">
+        <div><b id="pname" style="font-size:16px">Player</b>
+          <span class="chip" style="margin-left:6px"><span id="ptitle">Recruit</span></span></div>
+        <div class="chip"><span>⭐</span><span id="pxp">0</span> XP</div>
+      </div>
+      <div class="xpbar" style="margin-top:10px"><i id="xpfill"></i></div>
+      <div class="muted" style="font-size:12px;margin-top:4px"><span id="xpinto">0</span> / <span id="xpneed">100</span> XP to next level</div>
+    </div>
+  </div>
+
+  <!-- QUESTS -->
+  <div class="panel">
+    <h2 style="font-size:16px">Your quests</h2>
+    <p class="muted" style="font-size:12px;margin:2px 0 8px">Finish a step to unlock the next one.</p>
+    <div id="quests"></div>
+  </div>
+
+  <!-- BADGES -->
+  <div class="panel">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="font-size:16px">Badges</h2>
+      <span class="chip"><span id="badgecount">0</span> earned</span>
+    </div>
+    <div class="fam">Academic</div><div class="grid" id="badges-academic"></div>
+    <div class="fam">Behavior</div><div class="grid" id="badges-behavior"></div>
+  </div>
+
+  <!-- NEXT UNLOCKS -->
+  <div class="panel">
+    <h2 style="font-size:16px">Next up</h2>
+    <div id="nextunlocks" style="margin-top:8px"></div>
+  </div>
+
+  <!-- MASTERY (private) -->
+  <div class="panel">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="font-size:16px">My mastery</h2>
+      <span class="privacy">🔒 Only you can see this</span>
+    </div>
+    <div id="mastery" style="margin-top:8px"></div>
+  </div>
+
+  <!-- TEAM GOALS -->
+  <div class="panel">
+    <h2 style="font-size:16px">Class goals</h2>
+    <p class="muted" style="font-size:12px;margin:2px 0 8px">We reach these together — no rankings, just the whole class leveling up.</p>
+    <div id="goals"></div>
+  </div>
+
+  <!-- CUSTOMIZE -->
+  <div class="panel">
+    <h2 style="font-size:16px">Make it yours</h2>
+    <div class="muted" style="font-size:12px;margin:2px 0 6px">Pick a theme</div>
+    <div class="swatches" id="themes"></div>
+    <div class="muted" style="font-size:12px;margin:12px 0 6px">Pick a buddy</div>
+    <div class="sprites" id="sprites"></div>
+  </div>
+
+  <div id="demo-controls" style="display:none" class="panel">
+    <div class="muted" style="font-size:12px;margin-bottom:8px">Preview: tap to see how earning feels</div>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="btn" onclick="demoEvent('completion')">Finish activity</button>
+      <button class="btn ghost" onclick="demoEvent('revision')">Revise & improve</button>
+      <button class="btn ghost" onclick="demoEvent('peer_feedback')">Help a classmate</button>
+      <button class="btn ghost" onclick="demoEvent('mastery')">Reach mastery</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const qs = new URLSearchParams(location.search);
+const DEMO = qs.get('demo') !== '0';
+const courseId = qs.get('courseId') || 'demo';
+const THEMES = [
+  {id:'nebula',c:'#7C5CFF'},{id:'forest',c:'#21A67A'},{id:'ember',c:'#FF7847'},{id:'ocean',c:'#2F6FED'}
+];
+const SPRITES = ['🦊','🐢','🦉','🐬','🦅','🐙','🦎','🐝','🦄','🐲'];
+
+let STATE = null;
+
+// ---- demo seed ----
+function demoState(){
+  return {
+    profile:{
+      name:'Jordan', xp:340,
+      level: level(340),
+      avatar:{theme:'nebula',sprite:'🦊'},
+      badges:[
+        {id:'first_steps',name:'First Steps',emoji:'🌱',family:'academic',desc:'Complete your first activity.'},
+        {id:'on_a_roll',name:'On a Roll',emoji:'🔥',family:'behavior',desc:'Turn work in on time three times in a row.'},
+        {id:'helping_hand',name:'Helping Hand',emoji:'🤝',family:'behavior',desc:'Give a classmate helpful feedback.'},
+        {id:'mastery_1',name:'Skill Unlocked',emoji:'🔑',family:'academic',desc:'Reach mastery on your first skill.'}
+      ],
+      mastery:{
+        'MATH.6.RP.1':{pct:88,label:'Ratios & rates'},
+        'MATH.6.NS.5':{pct:72,label:'Positive & negative numbers'},
+        'ELA.6.W.3':{pct:64,label:'Narrative writing'}
+      },
+      streak:{onTime:4}, stats:{completions:9,revisions:3,peerHelp:2,masteryHits:1,battlesWon:1,teamContribs:2},
+      history:[{type:'completion',xp:20,note:'Activity complete'},{type:'peer_feedback',xp:15,note:'Thanks for helping a classmate'}]
+    },
+    quests:[
+      {id:'q1',title:'Fractions: The Underground Line',nodes:[
+        {id:'n1',title:'Warm-up set',activity:'Practice set',status:'done'},
+        {id:'n2',title:'Concept check quiz',activity:'Quiz assignment',status:'done'},
+        {id:'n3',title:'Real-world problems',activity:'Assignment',status:'active'},
+        {id:'n4',title:'Mastery path: your choice',activity:'Scribe / Architect / Orator',status:'locked'}
+      ]},
+      {id:'q2',title:'Ecosystems Expedition',nodes:[
+        {id:'m1',title:'Field notes',activity:'Material',status:'done'},
+        {id:'m2',title:'Food-web build',activity:'Assignment',status:'active'},
+        {id:'m3',title:'Reflection',activity:'Question',status:'locked'}
+      ]}
+    ],
+    goals:[
+      {id:'g1',title:'Everyone turns in the unit project on time',target:24,progress:19,unit:'students'},
+      {id:'g2',title:'Class revision wave: 30 improved resubmissions',target:30,progress:18,unit:'revisions'}
+    ],
+    nextBadges:[
+      {id:'reliable',name:'Reliable',emoji:'⏰',family:'behavior',desc:'A five-in-a-row on-time streak.'},
+      {id:'comeback',name:'Comeback',emoji:'📈',family:'academic',desc:'Raise a score by improving your work.'},
+      {id:'team_player',name:'Team Player',emoji:'🛡️',family:'behavior',desc:'Help complete a class team goal.'}
+    ],
+    badgeCatalog:[
+      {id:'first_steps',name:'First Steps',emoji:'🌱',family:'academic'},
+      {id:'mastery_1',name:'Skill Unlocked',emoji:'🔑',family:'academic'},
+      {id:'mastery_5',name:'Skill Collector',emoji:'📚',family:'academic'},
+      {id:'comeback',name:'Comeback',emoji:'📈',family:'academic'},
+      {id:'explorer',name:'Explorer',emoji:'🧭',family:'academic'},
+      {id:'on_a_roll',name:'On a Roll',emoji:'🔥',family:'behavior'},
+      {id:'reliable',name:'Reliable',emoji:'⏰',family:'behavior'},
+      {id:'helping_hand',name:'Helping Hand',emoji:'🤝',family:'behavior'},
+      {id:'team_player',name:'Team Player',emoji:'🛡️',family:'behavior'},
+      {id:'boss_slayer',name:'Boss Slayer',emoji:'⚔️',family:'behavior'},
+      {id:'perfect_landing',name:'Perfect Landing',emoji:'💎',family:'behavior'},
+      {id:'level_5',name:'Rising Star',emoji:'⭐',family:'behavior'}
+    ]
+  };
+}
+
+// ---- level math (mirrors server) ----
+function costToClear(l){return 100+50*(l-1)}
+function level(xp){let l=1,r=Math.max(0,Math.floor(xp||0));while(r>=costToClear(l)){r-=costToClear(l);l++;}const need=costToClear(l);const TITLES=[[1,'Recruit'],[3,'Explorer'],[5,'Adventurer'],[8,'Pathfinder'],[12,'Champion'],[16,'Master'],[20,'Legend']];let title=TITLES[0][1];for(const[m,n]of TITLES)if(l>=m)title=n;return{level:l,into:r,need,pct:Math.round(r/need*100),title};}
+
+async function api(pathname, opts){
+  if(DEMO) return STATE;
+  const r = await fetch(pathname, opts);
+  if(r.status===401){const j=await r.json();if(j.authUrl){location.href=j.authUrl;return null;}}
+  return r.json();
+}
+
+async function load(){
+  if(DEMO){ document.getElementById('demoflag').style.display='block';
+            document.getElementById('demo-controls').style.display='block';
+            STATE = demoState(); }
+  else { STATE = await api('/questboard/api/student?courseId='+encodeURIComponent(courseId)); if(!STATE) return; }
+  render();
+}
+
+function render(){
+  const p = STATE.profile;
+  applyTheme(p.avatar?.theme||'nebula');
+  document.getElementById('avatar').textContent = p.avatar?.sprite||'🦊';
+  document.getElementById('pname').textContent = p.name;
+  const lv = p.level || level(p.xp);
+  document.getElementById('ptitle').textContent = lv.title;
+  document.getElementById('lvlnum').textContent = lv.level;
+  document.getElementById('pxp').textContent = p.xp;
+  document.getElementById('xpinto').textContent = lv.into;
+  document.getElementById('xpneed').textContent = lv.need;
+  setTimeout(()=>{ document.getElementById('xpfill').style.width = lv.pct+'%';
+                   const ring=document.getElementById('ring'); ring.style.transition='stroke-dashoffset .9s ease';
+                   ring.style.strokeDashoffset = 195 - (195*lv.pct/100); },80);
+
+  renderQuests(STATE.quests||[]);
+  renderBadges(p.badges||[], STATE.badgeCatalog||[]);
+  renderNext(STATE.nextBadges||[]);
+  renderMastery(p.mastery||{});
+  renderGoals(STATE.goals||[]);
+  renderPickers(p.avatar||{});
+  document.getElementById('badgecount').textContent = (p.badges||[]).length;
+}
+
+function renderQuests(quests){
+  const el=document.getElementById('quests'); el.innerHTML='';
+  if(!quests.length){ el.innerHTML='<p class="muted" style="font-size:13px">No quests yet — your teacher will add some soon.</p>'; return; }
+  quests.forEach(q=>{
+    const h=document.createElement('div'); h.style.margin='10px 0 4px';
+    h.innerHTML='<b style="font-size:14px">'+esc(q.title)+'</b>';
+    el.appendChild(h);
+    q.nodes.forEach((n,i)=>{
+      const st = n.status||'locked';
+      const icon = st==='done'?'✓':st==='active'?'▶':'🔒';
+      const d=document.createElement('div'); d.className='qnode '+st;
+      d.innerHTML='<div class="qpip">'+icon+'</div><div class="qbody"><b>'+esc(n.title)+'</b>'
+        +'<div class="meta">'+esc(n.activity||'')+(st==='active'?' · in progress':st==='locked'?' · locked':' · complete')+'</div></div>'
+        +(i<q.nodes.length-1?'<div class="connector"></div>':'');
+      el.appendChild(d);
+    });
+  });
+}
+
+function renderBadges(earned, catalog){
+  const own=new Set(earned.map(b=>b.id));
+  ['academic','behavior'].forEach(fam=>{
+    const host=document.getElementById('badges-'+fam); host.innerHTML='';
+    catalog.filter(b=>b.family===fam).forEach(b=>{
+      const has=own.has(b.id);
+      const d=document.createElement('div'); d.className='badge'+(has?'':' locked'); d.title=b.desc||'';
+      d.innerHTML='<div class="ico">'+b.emoji+'</div><div class="bn">'+esc(b.name)+'</div>';
+      host.appendChild(d);
+    });
+  });
+}
+
+function renderNext(next){
+  const el=document.getElementById('nextunlocks'); el.innerHTML='';
+  next.forEach(b=>{
+    const d=document.createElement('div'); d.className='row'; d.style.margin='8px 0';
+    d.innerHTML='<div class="sprite" style="cursor:default">'+b.emoji+'</div>'
+      +'<div><b style="font-size:13px">'+esc(b.name)+'</b><div class="muted" style="font-size:12px">'+esc(b.desc||'')+'</div></div>';
+    el.appendChild(d);
+  });
+}
+
+function renderMastery(m){
+  const el=document.getElementById('mastery'); el.innerHTML='';
+  const keys=Object.keys(m);
+  if(!keys.length){ el.innerHTML='<p class="muted" style="font-size:13px">Your skill progress will show here as you work.</p>'; return; }
+  keys.forEach(k=>{
+    const v=m[k]; const pct=Math.round(v.pct||0);
+    const d=document.createElement('div'); d.className='mrow';
+    d.innerHTML='<div class="mname">'+esc(v.label||k)+'</div>'
+      +'<div class="mbar"><i style="width:'+pct+'%"></i></div><div class="mpct">'+pct+'%</div>';
+    el.appendChild(d);
+  });
+}
+
+function renderGoals(goals){
+  const el=document.getElementById('goals'); el.innerHTML='';
+  if(!goals.length){ el.innerHTML='<p class="muted" style="font-size:13px">No class goals set yet.</p>'; return; }
+  goals.forEach(g=>{
+    const pct=Math.min(100,Math.round((g.progress/g.target)*100));
+    const d=document.createElement('div'); d.className='goal'; d.style.margin='12px 0';
+    d.innerHTML='<div class="row" style="justify-content:space-between"><b style="font-size:13px">'+esc(g.title)+'</b>'
+      +'<span class="muted" style="font-size:12px">'+g.progress+'/'+g.target+' '+esc(g.unit||'')+(g.done?' ✓':'')+'</span></div>'
+      +'<div class="gbar"><i style="width:'+pct+'%"></i></div>';
+    el.appendChild(d);
+  });
+}
+
+function renderPickers(av){
+  const th=document.getElementById('themes'); th.innerHTML='';
+  THEMES.forEach(t=>{
+    const s=document.createElement('div'); s.className='sw'+((av.theme||'nebula')===t.id?' sel':''); s.style.background=t.c;
+    s.onclick=()=>{ applyTheme(t.id); STATE.profile.avatar.theme=t.id; renderPickers(STATE.profile.avatar); saveAvatar(); };
+    th.appendChild(s);
+  });
+  const sp=document.getElementById('sprites'); sp.innerHTML='';
+  SPRITES.forEach(x=>{
+    const s=document.createElement('div'); s.className='sprite'+((av.sprite||'🦊')===x?' sel':''); s.textContent=x;
+    s.onclick=()=>{ STATE.profile.avatar.sprite=x; document.getElementById('avatar').textContent=x; renderPickers(STATE.profile.avatar); saveAvatar(); };
+    sp.appendChild(s);
+  });
+}
+function applyTheme(id){ document.documentElement.setAttribute('data-theme', id); }
+function saveAvatar(){ if(DEMO) return; fetch('/questboard/api/event',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({courseId,type:'avatar',avatar:STATE.profile.avatar})}).catch(()=>{}); }
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+// ---- instant feedback ----
+function celebrate(awards){
+  const nice = awards.messages?.[0] || (awards.xp?('+'+awards.xp+' XP'):'Nice work!');
+  showToast(awards.levelUp?('Level '+awards.newLevel+'!'):'+'+(awards.xp||0)+' XP', nice);
+  confetti(awards.levelUp?140:70);
+  if(awards.badges?.length){ setTimeout(()=>{ const b=awards.badges[0];
+    showToast(b.emoji+' '+b.name, b.desc); confetti(90); }, 900); }
+}
+function showToast(t,b){ const el=document.getElementById('toast');
+  el.querySelector('.t').textContent=t; el.querySelector('.b').textContent=b||'';
+  el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2600); }
+
+async function demoEvent(type){
+  // local apply so preview feels real
+  const p=STATE.profile; const map={completion:20,revision:25,peer_feedback:15,mastery:40};
+  const gained=map[type]||10; const before=level(p.xp).level; p.xp+=gained;
+  const awards={xp:gained,badges:[],levelUp:false,newLevel:null,messages:[{completion:'Activity complete',revision:'Growth bonus — you improved!',peer_feedback:'Thanks for helping a classmate',mastery:'Mastery reached: Ratios & rates'}[type]]};
+  if(type==='mastery'){ p.mastery['MATH.6.RP.1']={pct:Math.min(100,(p.mastery['MATH.6.RP.1']?.pct||80)+6),label:'Ratios & rates'}; }
+  const after=level(p.xp).level; if(after>before){awards.levelUp=true;awards.newLevel=after;}
+  p.level=level(p.xp); render(); celebrate(awards);
+}
+
+confettiInit();
+load();
+
+// ---- lightweight confetti (no deps) ----
+function confettiInit(){ const c=document.getElementById('fx'); const ctx=c.getContext('2d');
+  function size(){ c.width=innerWidth; c.height=innerHeight; } size(); addEventListener('resize',size);
+  window._parts=[]; (function loop(){ ctx.clearRect(0,0,c.width,c.height);
+    for(const p of window._parts){ p.vy+=0.15; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.col;
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s); ctx.restore(); }
+    window._parts=window._parts.filter(p=>p.y<c.height+30); requestAnimationFrame(loop); })(); }
+function confetti(n){ const cols=['#FFC64F','#7C5CFF','#37C989','#FF7847','#2F6FED'];
+  for(let i=0;i<n;i++){ window._parts.push({x:innerWidth/2+(Math.random()-.5)*140,y:innerHeight*0.35,
+    vx:(Math.random()-.5)*7, vy:-(Math.random()*7+3), r:Math.random()*6, vr:(Math.random()-.5)*.3,
+    s:Math.random()*7+4, col:cols[i%cols.length]}); } }
+</script>
+</body>
+</html>
