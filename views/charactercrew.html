@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character &amp; Crew</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1A1512; --panel:#271F1A; --panel2:#322820; --line:#453629;
+    --ink:#FBF1E9; --muted:#C3AE9E; --accent:#FF7A59; --accent2:#F5B841;
+    --ok:#57C98A; --lock:#8A7360;
+    --lbg:#FAF5F0; --lsurface:#fff; --link:#2A211A; --lmut:#7A6555; --lline:#EEE3D8; --laccent:#E0592F;
+  }
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  body.teacher{background:var(--lbg);color:var(--link)}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;letter-spacing:-.01em}
+  .wrap{max-width:820px;margin:0 auto;padding:18px 18px 60px}
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.15em;font-weight:600;color:var(--accent)}
+  body.teacher .eyebrow{color:var(--lmut)}
+  .muted{color:var(--muted)} body.teacher .muted{color:var(--lmut)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+  body.teacher .panel,body.teacher section{background:var(--lsurface);border:1px solid var(--lline);border-radius:16px;padding:18px;margin:14px 0}
+  .btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;background:var(--accent);color:#301207;cursor:pointer}
+  body.teacher .btn{background:var(--laccent);color:#fff}
+  .btn.ghost{background:var(--panel2);color:var(--ink)} body.teacher .btn.ghost{background:#fff;color:var(--link);border:1px solid var(--lline)}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  .chip{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--panel2)}
+  body.teacher .chip{background:#F6EDE5}
+  input,select,textarea{font:inherit;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px 10px}
+  body.teacher input,body.teacher select,body.teacher textarea{background:#fff;border:1px solid var(--lline);color:var(--link)}
+  .demoflag{position:fixed;top:8px;right:8px;font-size:11px;background:#3A2414;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:3px 9px;z-index:5}
+
+  .hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .crest{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;font-size:30px}
+  .xpbar{height:12px;border-radius:999px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+  .xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width .8s}
+  .streakchip{display:inline-flex;gap:5px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:700}
+
+  .crews{display:flex;flex-direction:column;gap:8px}
+  .crewrow{display:flex;align-items:center;gap:10px}
+  .crewrow .dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .crewrow .nm{flex:1;font-size:13px;font-weight:600}
+  .crewbar{width:130px;height:9px;border-radius:999px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+  .crewbar>i{display:block;height:100%}
+  body.teacher .crewbar{background:#F0E7DF}
+
+  .habits{display:flex;flex-wrap:wrap;gap:8px}
+  .nextstep{border-left:4px solid var(--accent)} .nextstep .eyebrow{font-size:11px}
+  .habit{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
+  .habit:hover{border-color:var(--accent)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px}
+  .badge{border:1px solid var(--line);border-radius:14px;padding:11px 6px;text-align:center;background:var(--panel2)}
+  .badge .ico{font-size:24px}.badge .bn{font-size:11px;font-weight:600;margin-top:3px}
+  .badge.locked{opacity:.35;filter:grayscale(.7)}
+  .fam{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:10px 0 6px}
+
+  .privacy{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .reflection{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;font-size:13px}
+  .mission{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .mbar{height:12px;border-radius:999px;background:var(--panel2);overflow:hidden;margin-top:6px}.mbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--lline)}th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--lmut)}
+  .flag{background:#FFF4DC;border:1px solid #F1DFB4;color:#8a6a1f;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:8px}
+  .del{border:0;background:transparent;color:#C0432F;cursor:pointer;font-size:15px}
+
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(160%);z-index:60;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:11px 15px;min-width:220px;transition:transform .45s cubic-bezier(.2,.9,.2,1);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  #toast.show{transform:translateX(-50%) translateY(0)}#toast .t{font-family:'Space Grotesk';font-weight:700}#toast .b{font-size:13px;color:var(--muted);margin-top:2px}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+<script src="/public/a11y.js" defer></script>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="toast"><div class="t"></div><div class="b"></div></div>
+<div id="demoflag" class="demoflag" style="display:none">Preview</div>
+<div class="wrap" id="app"></div>
+
+<script>
+const qs=new URLSearchParams(location.search);
+const DEMO=qs.get('demo')==='1';
+const MODE=(qs.get('view')==='teacher'||qs.get('role')==='teacher')?'teacher':'student';
+const courseId=qs.get('courseId')||'demo';
+let STATE=null,CFG=null,CLASS=null;
+
+function costToClear(l){return 100+50*(l-1)}
+function level(xp){let l=1,r=Math.max(0,Math.floor(xp||0));while(r>=costToClear(l)){r-=costToClear(l);l++;}const need=costToClear(l);const T=[[1,'Newcomer'],[3,'Contributor'],[5,'Teammate'],[8,'Role Model'],[12,'Leader'],[16,'Mentor'],[20,'Legend']];let t=T[0][1];for(const[m,n]of T)if(l>=m)t=n;return{level:l,into:r,need,pct:Math.round(r/need*100),title:t};}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+async function api(p,o){ if(DEMO) return null; const r=await fetch(p,o); if(r.status===401){const j=await r.json();if(j.authUrl){location.href=j.authUrl;return null;}} return r.json(); }
+
+function demoStudent(){return{
+  weeklyGoal:'Everyone contributes at least one idea in advisory this week',
+  habits:[{id:'h1',label:'Planner check'},{id:'h2',label:'Kindness act'},{id:'h3',label:'Materials ready'}],
+  missions:[{id:'m1',title:'Crew clean-up challenge',target:20,progress:13}],
+  crew:{id:'cr2',name:'River Otters',color:'#2BD4C4',points:180},
+  crewStandings:[{name:'Fire Foxes',color:'#FF7A59',points:210},{name:'River Otters',color:'#2BD4C4',points:180},{name:'Night Owls',color:'#7C5CFF',points:150}],
+  profile:{name:'Jordan',xp:180,level:level(180),streak:{habit:5},stats:{},
+    badges:[{id:'consistency',name:'Consistency',emoji:'📅',family:'habits',desc:''},
+      {id:'reflective',name:'Reflective',emoji:'💭',family:'habits',desc:''},
+      {id:'kindness',name:'Kindness',emoji:'💛',family:'character',desc:''}],
+    reflections:[{at:Date.now()-864e5,text:'I helped a new student find their class today.'}]},
+  badgeCatalog:[{id:'consistency',name:'Consistency',emoji:'📅',family:'habits'},{id:'reflective',name:'Reflective',emoji:'💭',family:'habits'},{id:'present',name:'Present & Ready',emoji:'🙋',family:'habits'},{id:'goal_getter',name:'Goal Getter',emoji:'🎯',family:'habits'},{id:'team_player',name:'Team Player',emoji:'🤝',family:'character'},{id:'kindness',name:'Kindness',emoji:'💛',family:'character'},{id:'leadership',name:'Leadership',emoji:'⭐',family:'character'},{id:'organization',name:'Organized',emoji:'🗂️',family:'character'},{id:'empathy',name:'Empathy',emoji:'🫶',family:'character'}]};}
+function demoConfig(){return{weeklyGoal:demoStudent().weeklyGoal,habits:demoStudent().habits,missions:demoStudent().missions,
+  crews:[{id:'cr1',name:'Fire Foxes',color:'#FF7A59',points:210},{id:'cr2',name:'River Otters',color:'#2BD4C4',points:180},{id:'cr3',name:'Night Owls',color:'#7C5CFF',points:150}]};}
+function demoClass(){return{rosterCount:4,weeklyGoal:demoStudent().weeklyGoal,
+  crewStandings:demoConfig().crews,missions:demoStudent().missions,
+  rows:[{name:'Jordan L.',points:180,crew:'River Otters',habitStreak:5,reflections:3,attendance:12,badges:3},
+    {name:'Amara K.',points:240,crew:'Fire Foxes',habitStreak:8,reflections:5,attendance:14,badges:4},
+    {name:'Priya S.',points:60,crew:'Night Owls',habitStreak:1,reflections:0,attendance:9,badges:1},
+    {name:'Marcus H.',points:120,crew:'Fire Foxes',habitStreak:3,reflections:2,attendance:11,badges:2}],
+  flags:[{text:"Priya S. is participating but hasn't done a reflection yet."}]};}
+
+async function boot(){ if(DEMO) document.getElementById('demoflag').style.display='block';
+  if(MODE==='teacher'){document.body.classList.add('teacher');return bootTeacher();}
+  STATE=DEMO?demoStudent():await api('/charactercrew/api/student?courseId='+courseId); if(STATE) renderStudent(); }
+confettiInit(); boot();
+
+// STUDENT
+function renderStudent(){
+  const p=STATE.profile,lv=p.level||level(p.xp),app=document.getElementById('app');
+  const crew=STATE.crew;
+  app.innerHTML=`
+   <div class="eyebrow">Character &amp; Crew</div>
+   <h1 style="font-size:21px;margin:2px 0">Your crew &amp; habits</h1>
+   ${STATE.weeklyGoal?`<div class="chip" style="margin:4px 0">🎯 This week: ${esc(STATE.weeklyGoal)}</div>`:''}
+   <div class="panel hero">
+     <div class="crest" style="background:${crew?crew.color:'var(--accent)'}">${crew?'🛡️':'🙂'}</div>
+     <div style="flex:1;min-width:220px">
+       <div style="display:flex;justify-content:space-between;align-items:center">
+         <b>${esc(p.name)} · ${lv.title}</b><span class="streakchip">🔥 ${(p.streak&&p.streak.habit)||0}-day habit</span></div>
+       <div class="muted" style="font-size:12px;margin-top:4px">${crew?('Crew: '+esc(crew.name)):'Not in a crew yet'}</div>
+       <div class="xpbar" style="margin-top:8px"><i id="xpfill"></i></div>
+       <div class="muted" style="font-size:12px;margin-top:4px">${lv.into}/${lv.need} to next · <b>${p.xp}</b> points</div>
+     </div>
+   </div>
+
+   <div class="panel nextstep" role="status"><div class="eyebrow">Your next step</div><div id="nextstep" style="font-size:15px;font-weight:600;margin-top:4px"></div></div>
+   <div class="panel"><h2 style="font-size:16px">Log a habit</h2>
+     <p class="muted" style="font-size:12px;margin:2px 0 8px">Tap one you did today.</p>
+     <div class="habits" id="habits"></div></div>
+
+   <div class="panel"><h2 style="font-size:16px">Crew standings</h2>
+     <p class="muted" style="font-size:12px;margin:2px 0 8px">Crews rise together — this is the only ranking, and it's teams, not people.</p>
+     <div class="crews" id="crews"></div></div>
+
+   <div class="panel"><h2 style="font-size:16px">Class missions</h2><div id="missions"></div></div>
+
+   <div class="panel"><h2 style="font-size:16px">Badges</h2>
+     <div class="fam">Habits</div><div class="grid" id="b-habits"></div>
+     <div class="fam">Character</div><div class="grid" id="b-character"></div></div>
+
+   <div class="panel">
+     <div style="display:flex;justify-content:space-between;align-items:center">
+       <h2 style="font-size:16px">My reflections</h2><span class="privacy">🔒 Private — only you &amp; your advisor</span></div>
+     <textarea id="refl" placeholder="Write a quick reflection or goal check-in…" style="width:100%;height:64px;margin-top:8px"></textarea>
+     <div style="margin-top:8px"><button class="btn sm" onclick="saveReflection()">Save reflection</button></div>
+     <div id="reflections" style="margin-top:8px"></div>
+   </div>`;
+  setTimeout(()=>document.getElementById('xpfill').style.width=lv.pct+'%',60);
+
+  const hb=document.getElementById('habits');hb.innerHTML='';
+  {const p=STATE.profile;const wk=Date.now()-7*864e5;const hasHabit=(STATE.habits||[]).length;const reflectedRecently=(p.reflections||[]).some(r=>r.at>wk);const m=(STATE.missions||[]).find(x=>!x.done&&x.progress<x.target);document.getElementById('nextstep').textContent=hasHabit?'Log one habit you did today.':reflectedRecently?(m?`Help your crew with: ${m.title}`:'You\'re all caught up — nice.'):'Write a short reflection (2–3 sentences is plenty).';}
+  (STATE.habits||[]).forEach(h=>{const b=document.createElement('button');b.type='button';b.className='habit';b.textContent=h.label;b.setAttribute('aria-label','Log habit: '+h.label);
+    b.onclick=()=>logHabit(h);hb.appendChild(b);});
+  if(!(STATE.habits||[]).length) hb.innerHTML='<span class="muted" style="font-size:13px">Your advisor hasn\'t added habits yet.</span>';
+
+  renderCrews(STATE.crewStandings||[], document.getElementById('crews'));
+
+  const ms=document.getElementById('missions');ms.innerHTML=(STATE.missions&&STATE.missions.length)?'':'<p class="muted" style="font-size:13px">No missions right now.</p>';
+  (STATE.missions||[]).forEach(m=>{const pct=Math.min(100,Math.round((m.progress/m.target)*100));
+    const d=document.createElement('div');d.className='mission';
+    d.innerHTML=`<div style="display:flex;justify-content:space-between"><b style="font-size:13px">${esc(m.title)}</b><span class="muted" style="font-size:12px">${m.progress}/${m.target}</span></div><div class="mbar"><i style="width:${pct}%"></i></div>
+      ${DEMO?'<button class="btn ghost sm" style="margin-top:8px" onclick="demoMission()">Contribute</button>':''}`;
+    ms.appendChild(d);});
+
+  const own=new Set(p.badges.map(b=>b.id));
+  ['habits','character'].forEach(fam=>{const host=document.getElementById('b-'+fam);host.innerHTML='';
+    (STATE.badgeCatalog||[]).filter(b=>b.family===fam).forEach(b=>{const has=own.has(b.id);
+      const d=document.createElement('div');d.className='badge'+(has?'':' locked');d.title=b.desc||'';
+      d.innerHTML=`<div class="ico">${b.emoji}</div><div class="bn">${esc(b.name)}</div>`;host.appendChild(d);});});
+
+  renderReflections();
+}
+function renderCrews(list,host){host.innerHTML='';const max=Math.max(1,...list.map(c=>c.points||0));
+  list.forEach(c=>{const d=document.createElement('div');d.className='crewrow';
+    d.innerHTML=`<span class="dot" style="background:${c.color}"></span><span class="nm">${esc(c.name)}</span>
+      <span class="crewbar"><i style="width:${Math.round((c.points||0)/max*100)}%;background:${c.color}"></i></span>
+      <span class="muted" style="font-size:12px;width:42px;text-align:right">${c.points||0}</span>`;host.appendChild(d);});}
+function renderReflections(){const host=document.getElementById('reflections');if(!host)return;host.innerHTML='';
+  (STATE.profile.reflections||[]).forEach(r=>{const d=document.createElement('div');d.className='reflection';
+    d.textContent=r.text;host.appendChild(d);});}
+
+async function logHabit(h){
+  if(DEMO){const p=STATE.profile;const before=level(p.xp).level;p.xp+=5;p.level=level(p.xp);
+    p.streak.habit=(p.streak.habit||0)+1;renderStudent();
+    celebrate({xp:5,messages:['Habit logged'],badges:[],levelUp:level(p.xp).level>before,newLevel:level(p.xp).level});return;}
+  const r=await api('/charactercrew/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId,type:'habit'})});
+  if(r&&r.ok){STATE.profile.xp=r.xp;STATE.profile.streak=r.streak;renderStudent();celebrate(r.awards);}
+}
+async function saveReflection(){const t=document.getElementById('refl').value.trim();if(!t)return;
+  if(DEMO){STATE.profile.reflections.unshift({at:Date.now(),text:t});const before=level(STATE.profile.xp).level;STATE.profile.xp+=10;STATE.profile.level=level(STATE.profile.xp);renderStudent();celebrate({xp:10,messages:['Reflection saved'],badges:[],levelUp:level(STATE.profile.xp).level>before,newLevel:level(STATE.profile.xp).level});return;}
+  const r=await api('/charactercrew/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId,type:'reflection',text:t})});
+  if(r&&r.ok){const s=await api('/charactercrew/api/student?courseId='+courseId);STATE=s;renderStudent();celebrate(r.awards);}
+}
+function demoMission(){const m=STATE.missions[0];m.progress=Math.min(m.target,m.progress+1);
+  const crew=STATE.crewStandings.find(c=>STATE.crew&&c.name===STATE.crew.name);if(crew)crew.points+=10;
+  const before=level(STATE.profile.xp).level;STATE.profile.xp+=10;STATE.profile.level=level(STATE.profile.xp);
+  renderStudent();celebrate({xp:10,messages:['Mission advanced'],badges:[],levelUp:level(STATE.profile.xp).level>before,newLevel:level(STATE.profile.xp).level});}
+
+// TEACHER
+async function bootTeacher(){
+  CFG=DEMO?demoConfig():(await api('/charactercrew/api/config?courseId='+courseId)||{weeklyGoal:'',habits:[],missions:[],crews:[]});
+  CLASS=DEMO?demoClass():(await api('/charactercrew/api/class?courseId='+courseId)||{rows:[],flags:[],crewStandings:[],missions:[]});
+  renderTeacher();
+}
+function renderTeacher(){
+  const app=document.getElementById('app');
+  app.innerHTML=`
+   <div class="eyebrow">Character &amp; Crew · Advisor</div>
+   <h1 style="font-size:24px;margin:2px 0">Advisory console</h1>
+   <p class="muted" style="font-size:13.5px">Set the week's goal, habits, crews, and missions. Reflections stay private to each student.</p>
+   <section><h2 style="font-size:17px;margin-bottom:10px">This week</h2>
+     <input id="wg" placeholder="Weekly community goal" style="width:100%" value="${esc(CFG.weeklyGoal||'')}">
+     <h3 style="font-size:14px;margin:14px 0 6px">Habits students can log</h3><div id="habits"></div>
+     <button class="btn ghost sm" onclick="addHabit()">+ Habit</button>
+     <div style="margin-top:12px"><button class="btn" onclick="saveConfig()">Save</button></div></section>
+   <section><h2 style="font-size:17px;margin-bottom:10px">Crews / houses</h2><div id="crews"></div>
+     <button class="btn ghost sm" onclick="addCrew()">+ Crew</button></section>
+   <section><h2 style="font-size:17px;margin-bottom:10px">Class missions</h2><div id="missions"></div>
+     <button class="btn ghost sm" onclick="addMission()">+ Mission</button></section>
+   <section><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+     <h2 style="font-size:17px">Participation</h2><span class="muted" style="font-size:12px">reflection text stays private</span></div>
+     <div id="flags" style="margin-bottom:10px"></div>
+     <table><tr><th>Student</th><th>Crew</th><th>Points</th><th>Habit streak</th><th>Reflections</th><th>Attendance</th></tr>
+     ${(CLASS.rows||[]).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.crew)}</td><td>${r.points}</td><td>${r.habitStreak}🔥</td><td>${r.reflections}</td><td>${r.attendance}</td></tr>`).join('')}</table></section>`;
+  renderHabitsEditor();renderCrewsEditor();renderMissionsEditor();
+  document.getElementById('flags').innerHTML=(CLASS.flags||[]).map(x=>`<div class="flag">⚑ ${esc(x.text)}</div>`).join('')||'<div class="muted" style="font-size:13px">No flags. 🎉</div>';
+}
+function renderHabitsEditor(){const host=document.getElementById('habits');host.innerHTML='';
+  (CFG.habits||[]).forEach((h,i)=>{const row=document.createElement('div');row.style="display:flex;gap:8px;margin:6px 0";
+    row.innerHTML=`<input value="${esc(h.label)}" oninput="CFG.habits[${i}].label=this.value" style="flex:1"><button class="del" onclick="CFG.habits.splice(${i},1);renderHabitsEditor()">✕</button>`;host.appendChild(row);});}
+function addHabit(){CFG.habits=CFG.habits||[];CFG.habits.push({id:'h_'+Date.now(),label:'New habit'});renderHabitsEditor();}
+function renderCrewsEditor(){const host=document.getElementById('crews');host.innerHTML='';
+  (CFG.crews||[]).forEach((c,i)=>{const row=document.createElement('div');row.style="display:flex;gap:8px;align-items:center;margin:6px 0";
+    row.innerHTML=`<input type="color" value="${c.color||'#FF7A59'}" oninput="CFG.crews[${i}].color=this.value" style="width:44px;padding:2px">
+      <input value="${esc(c.name)}" oninput="CFG.crews[${i}].name=this.value" style="flex:1" placeholder="Crew name">
+      <span class="muted" style="font-size:12px">${c.points||0} pts</span>
+      <button class="del" onclick="CFG.crews.splice(${i},1);renderCrewsEditor()">✕</button>`;host.appendChild(row);});}
+function addCrew(){CFG.crews=CFG.crews||[];CFG.crews.push({id:'cr_'+Date.now(),name:'New crew',color:'#7C5CFF',points:0});renderCrewsEditor();}
+function renderMissionsEditor(){const host=document.getElementById('missions');host.innerHTML='';
+  (CFG.missions||[]).forEach((m,i)=>{const row=document.createElement('div');row.style="display:flex;gap:8px;align-items:center;margin:6px 0";
+    row.innerHTML=`<input value="${esc(m.title)}" oninput="CFG.missions[${i}].title=this.value" style="flex:1" placeholder="Mission">
+      <input type="number" value="${m.target||20}" style="width:80px" oninput="CFG.missions[${i}].target=+this.value"><span class="muted" style="font-size:11px">target</span>
+      <button class="del" onclick="CFG.missions.splice(${i},1);renderMissionsEditor()">✕</button>`;host.appendChild(row);});}
+function addMission(){CFG.missions=CFG.missions||[];CFG.missions.push({id:'m_'+Date.now(),title:'New mission',target:20,progress:0});renderMissionsEditor();}
+async function saveConfig(){CFG.weeklyGoal=document.getElementById('wg').value;
+  if(DEMO){toast('Saved (preview)');return;}
+  await api('/charactercrew/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId,config:CFG})});toast('Advisory settings saved');}
+
+function celebrate(aw){if(!aw)return;const nice=aw.messages&&aw.messages[0]||('+'+aw.xp);toastMsg(aw.levelUp?('Level '+aw.newLevel+'!'):'+'+aw.xp+' pts',nice);confetti(aw.levelUp?130:60);if(aw.badges&&aw.badges.length)setTimeout(()=>{toastMsg(aw.badges[0].emoji+' '+aw.badges[0].name,aw.badges[0].desc);confetti(90);},900);}
+function toast(m){toastMsg(m,'');}
+function toastMsg(t,b){const el=document.getElementById('toast');el.querySelector('.t').textContent=t;el.querySelector('.b').textContent=b||'';el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2500);}
+function confettiInit(){const c=document.getElementById('fx'),x=c.getContext('2d');function s(){c.width=innerWidth;c.height=innerHeight}s();addEventListener('resize',s);window._p=[];(function loop(){x.clearRect(0,0,c.width,c.height);for(const p of window._p){p.vy+=.15;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s);x.restore()}window._p=window._p.filter(p=>p.y<c.height+30);requestAnimationFrame(loop)})();}
+function confetti(n){const cs=['#FF7A59','#F5B841','#57C98A','#2BD4C4','#7C5CFF'];for(let i=0;i<n;i++)window._p.push({x:innerWidth/2+(Math.random()-.5)*140,y:innerHeight*.35,vx:(Math.random()-.5)*7,vy:-(Math.random()*7+3),r:Math.random()*6,vr:(Math.random()-.5)*.3,s:Math.random()*7+4,c:cs[i%cs.length]});}
+</script>
+</body>
+</html>

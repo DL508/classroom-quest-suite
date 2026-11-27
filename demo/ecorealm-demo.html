@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoRealm</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0E1F1A;--panel:#16302A;--line:#25473E;--eco:#21A67A;--eco-soft:#7FE0BE;
+        --water:#4FB3FF;--solar:#FFC64F;--timber:#C98B5A;--ink:#E7F3EE;--mut:#8FB4A8}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  h1,h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-.01em}
+  .wrap{max-width:820px;margin:0 auto;padding:20px}
+  .eyebrow{color:var(--eco-soft);font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+  h1{font-size:22px;margin:4px 0 2px} .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+
+  /* World canvas */
+  .world{background:linear-gradient(#183A31,#10261F);border:1px solid var(--line);border-radius:16px;
+         padding:22px;min-height:150px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;position:relative;overflow:hidden}
+  .world::after{content:'';position:absolute;inset:auto 0 0 0;height:34px;background:#0C1D17;border-radius:0 0 16px 16px}
+  .plot{width:92px;text-align:center;z-index:1;animation:grow .5s ease}
+  .plot .art{font-size:42px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+  .plot .tag{font-size:11px;color:var(--mut);margin-top:4px}
+  .plot.empty .art{opacity:.25} 
+  @keyframes grow{from{transform:scale(.6);opacity:0}}
+
+  /* Resource HUD */
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  .res{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .res b{font-size:20px;font-family:'Space Grotesk'} .res span{font-size:12px;color:var(--mut);display:block}
+  .res.water b{color:var(--water)} .res.solar b{color:var(--solar)} .res.timber b{color:var(--timber)}
+
+  .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .panel h2{font-size:15px;margin:0 0 10px}
+
+  .vote-opt{display:flex;justify-content:space-between;align-items:center;background:#10261F;border:2px solid var(--line);
+            border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer;transition:.2s;font:inherit;color:inherit;width:100%}
+  .vote-opt:hover{border-color:var(--eco)} .vote-opt.mine{border-color:var(--eco);background:#153428}
+  .tally{font-size:12px;color:var(--eco-soft);font-weight:600}
+  .cost{font-size:11px;color:var(--mut)}
+
+  .log{list-style:none;margin:0;padding:0;max-height:200px;overflow:auto}
+  .log li{font-size:12.5px;color:var(--mut);padding:7px 0;border-bottom:1px dashed var(--line)}
+  .log li b{color:var(--eco-soft)}
+  .btn{background:var(--eco);color:#06251B;border:0;border-radius:9px;padding:9px 16px;font:600 13px Inter;cursor:pointer;margin-top:8px}
+  .teach{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+  .teach select,.teach input{background:#0C1D17;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 9px;font:inherit;margin:3px 4px 3px 0}
+</style>
+<script src="a11y.js" defer></script>
+</head>
+<body>
+<div class="wrap" id="app">Growing your realm…</div>
+
+<script>
+const qs = new URLSearchParams(location.search);
+const ctx = { courseId: qs.get('courseId'), itemId: qs.get('itemId'), demo: qs.get('demo')==='1' || !qs.get('courseId') };
+
+const ART = {greenhouse:'🏡',windmill:'🌬️',bridge:'🌉',observatory:'🔭',reef:'🪸',festival:'🎪'};
+let DEMO = {
+  role:'student', myVote:'windmill',
+  upgrades:[{id:'greenhouse',label:'Greenhouse',cost:{water:6,solar:4}},{id:'windmill',label:'Windmill',cost:{solar:8}},
+            {id:'bridge',label:'River Bridge',cost:{timber:10}},{id:'observatory',label:'Observatory',cost:{solar:12,timber:6}}],
+  world:{resources:{water:11,solar:9,timber:4},built:[{id:'greenhouse'},{id:'bridge'}],
+    activeVote:{options:['windmill','observatory'],votes:{a:'windmill',b:'windmill',c:'observatory'},closesAt:Date.now()+3600000},
+    log:[{at:Date.now()-3600e3,text:'Whole class turned in “Ecosystems Lab” on time · +3 water +2 solar'},
+         {at:Date.now()-90000e3,text:'Maya answered a peer question in the Stream · +2 solar'},
+         {at:Date.now()-180000e3,text:'The class built the River Bridge! 🎉'}]}
+};
+
+async function api(path,opts){
+  if (ctx.demo) return DEMO;
+  const r = await fetch(path,opts); if(!r.ok) throw new Error((await r.json()).error||r.status);
+  return r.json();
+}
+
+function costStr(c){return Object.entries(c).map(([k,v])=>`${v} ${k}`).join(' + ')}
+
+function render(s){
+  const w=s.world, tally={};
+  if (w.activeVote) Object.values(w.activeVote.votes).forEach(o=>tally[o]=(tally[o]||0)+1);
+  const plots = w.built.map(b=>`<div class="plot"><div class="art">${ART[b.id]||'🏛️'}</div><div class="tag">${b.id}</div></div>`).join('')
+    + '<div class="plot empty"><div class="art">🌱</div><div class="tag">next build…</div></div>';
+
+  document.getElementById('app').innerHTML = `
+    <div class="eyebrow">EcoRealm · Period world</div>
+    <h1>Our Realm</h1>
+    <p class="sub">Everything here was earned together. Resources drop when the whole class wins — nobody's name is ever on a leaderboard.</p>
+    <div class="world">${plots}</div>
+    <div class="hud">
+      <div class="res water"><b>💧 ${w.resources.water||0}</b><span>water — on-time streaks</span></div>
+      <div class="res solar"><b>☀️ ${w.resources.solar||0}</b><span>solar — helping classmates</span></div>
+      <div class="res timber"><b>🪵 ${w.resources.timber||0}</b><span>timber — revising drafts</span></div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <h2>${w.activeVote?'Build vote — what should we make next?':'No vote open right now'}</h2>
+        ${w.activeVote ? w.activeVote.options.map(id=>{
+          const u=s.upgrades.find(x=>x.id===id);
+          return `<button class="vote-opt ${s.myVote===id?'mine':''}" onclick="vote('${id}')">
+            <span>${ART[id]||'🏛️'} <b>${u.label}</b> <span class="cost">· ${costStr(u.cost)}</span></span>
+            <span class="tally">${tally[id]||0} votes</span></button>`;
+        }).join('') : '<p class="sub">Your teacher opens votes when the realm can afford an upgrade.</p>'}
+        ${s.role==='teacher'?teacherPanel(s):''}
+      </div>
+      <div class="panel"><h2>Realm history</h2><ul class="log">${w.log.slice(0,12).map(l=>`<li>${l.text}</li>`).join('')||'<li>Nothing yet — first drop coming soon.</li>'}</ul></div>
+    </div>`;
+}
+
+function teacherPanel(s){
+  return `<div class="teach"><div class="eyebrow" style="color:var(--mut)">Teacher controls</div>
+    <div style="margin-top:8px">
+      <select id="awRes"><option value="water">💧 water</option><option value="solar">☀️ solar</option><option value="timber">🪵 timber</option></select>
+      <input id="awAmt" type="number" value="2" style="width:64px">
+      <input id="awWhy" placeholder="Reason (shown to class)" style="width:220px">
+      <button class="btn" onclick="award()">Award</button>
+    </div>
+    <div style="margin-top:6px">
+      <button class="btn" onclick="sweep()">Run on-time sweep</button>
+      <button class="btn" onclick="closeVote()" style="background:#FFC64F">Close vote & build</button>
+    </div></div>`;
+}
+
+async function vote(optionId){
+  if (ctx.demo){ DEMO.myVote=optionId; DEMO.world.activeVote.votes.me=optionId; render(DEMO); return; }
+  await api('/ecorealm/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId:ctx.courseId,optionId})}); boot();
+}
+async function award(){
+  const body={courseId:ctx.courseId,itemId:ctx.itemId,resource:awRes.value,amount:awAmt.value,reason:awWhy.value||'Community bonus'};
+  if(ctx.demo){DEMO.world.resources[body.resource]+=+body.amount;DEMO.world.log.unshift({text:`${body.reason} · +${body.amount} ${body.resource}`});render(DEMO);return;}
+  await api('/ecorealm/api/award',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); boot();
+}
+async function sweep(){ if(ctx.demo) return; await api('/ecorealm/api/sweep',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId:ctx.courseId})}); boot(); }
+async function closeVote(){ if(ctx.demo) return; await api('/ecorealm/api/close-vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId:ctx.courseId,itemId:ctx.itemId})}); boot(); }
+
+async function boot(){
+  try{ render(await api(`/ecorealm/api/state?courseId=${ctx.courseId}&itemId=${ctx.itemId}`)); }
+  catch(e){ render(DEMO); }
+}
+boot(); if(!ctx.demo) setInterval(boot, 20000); // gentle live refresh
+</script>
+</body>
+</html>

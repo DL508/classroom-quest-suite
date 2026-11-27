@@ -1,0 +1,45 @@
+{
+  "name": "classroom-quest-suite",
+  "version": "1.0.0",
+  "description": "Gamified Google Classroom add-ons for grades 6\u20138 \u2014 XP, badges, quests, and streaks that work inside the normal Google Classroom workflow.",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "NODE_ENV=development node server.js",
+    "deploy:appengine": "gcloud app deploy app.yaml",
+    "deploy:cloudrun": "gcloud run deploy quest-suite --source . --region=us-central1 --allow-unauthenticated",
+    "test": "node test/smoke.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "googleapis": "^173.0.0"
+  },
+  "license": "MIT",
+  "author": "Classroom Quest Suite contributors",
+  "homepage": "https://github.com/YOUR-USERNAME/classroom-quest-suite#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR-USERNAME/classroom-quest-suite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR-USERNAME/classroom-quest-suite/issues"
+  },
+  "keywords": [
+    "google-classroom",
+    "classroom-addon",
+    "education",
+    "edtech",
+    "gamification",
+    "k12",
+    "udl",
+    "accessibility",
+    "xp",
+    "badges"
+  ]
+}

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuestBoard — Teacher Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2F4F8; --surface:#FFFFFF; --ink:#1B2333; --mut:#66708C; --line:#E1E5EF;
+    --quest:#7C5CFF; --eco:#1F9E74; --ember:#F0662F; --blue:#2F6FED;
+    --warn:#B7791F; --warnbg:#FFF4DC; --ok:#1F9E74;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.015em;margin:0}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 20px 70px}
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--mut);font-weight:600}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+  select,input{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font:500 14px Inter;color:var(--ink)}
+  input[type=number]{width:78px}
+  .demo-pill{background:#EDE9FF;color:var(--quest);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
+  .btn{font:600 14px Inter;border:0;border-radius:10px;padding:9px 15px;background:var(--quest);color:#fff;cursor:pointer}
+  .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  section{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;border-top:4px solid var(--c)}
+  section h2{font-size:17px}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .sec-head .tag{font-size:12px;color:var(--mut)}
+  .muted{color:var(--mut)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+  /* Quest builder */
+  .quest{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#FBFCFE}
+  .quest .qhead{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .quest .qhead input{flex:1}
+  .node{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff;cursor:grab}
+  .node.drag{opacity:.4}
+  .node .grip{color:var(--mut);cursor:grab;font-size:16px}
+  .node input.nt{flex:1;border:0;background:transparent;padding:4px}
+  .node select{padding:5px 8px;font-size:12px}
+  .node .xp{width:64px}
+  .node .del{border:0;background:transparent;color:#C0432F;cursor:pointer;font-size:16px}
+
+  /* Rules */
+  .rule{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .rule:last-child{border-bottom:0}
+  .rule .rl{flex:1;font-size:14px}
+  .switch{width:40px;height:22px;border-radius:999px;background:#D4DAE8;position:relative;cursor:pointer;flex:none;transition:.2s}
+  .switch.on{background:var(--ok)}
+  .switch i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on i{left:20px}
+
+  /* Class table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+  .pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:#F0F2F8}
+  .flag{display:flex;gap:10px;align-items:center;background:var(--warnbg);border:1px solid #F1DFB4;color:var(--warn);
+        border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:8px;font-weight:500}
+  .goal{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .gbar{height:10px;border-radius:999px;background:#EEF1F7;overflow:hidden;margin-top:6px}
+  .gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--eco),var(--blue))}
+  .toast{position:fixed;right:18px;bottom:18px;background:#12351F;color:#CFF6E1;border-radius:12px;padding:10px 15px;font-weight:600;
+         transform:translateY(140%);transition:.4s;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+  .toast.show{transform:translateY(0)}
+</style>
+<script src="/public/a11y.js" defer></script>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">QuestBoard · Teacher Console</div>
+      <h1 style="font-size:26px">Build quests &amp; rules</h1>
+      <p class="muted" style="margin:4px 0 0;font-size:13.5px">Layer XP, badges, and mastery on top of your existing Classroom work.</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="demopill" class="demo-pill" style="display:none">Preview data</span>
+      <select id="course"></select>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- QUEST BUILDER -->
+    <section style="--c:var(--quest)">
+      <div class="sec-head"><h2>Quest builder</h2><span class="tag">drag steps to reorder</span></div>
+      <div id="quests"></div>
+      <button class="btn ghost sm" onclick="addQuest()">+ New quest</button>
+      <div style="margin-top:12px"><button class="btn" onclick="saveQuests()">Save quests</button></div>
+      <p class="muted" style="font-size:12px;margin-top:10px">A quest wraps any Classroom item — assignment, quiz assignment, question, material, or announcement. Locked steps open when the step before hits mastery.</p>
+    </section>
+
+    <!-- RULES -->
+    <section style="--c:var(--eco)">
+      <div class="sec-head"><h2>XP &amp; badge rules</h2><span class="tag">what earns points</span></div>
+      <div id="rules"></div>
+      <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        <h3 style="font-size:14px;margin-bottom:8px">Auto-award from grades</h3>
+        <div class="rule"><span class="rl">Turn posted grades into XP automatically</span>
+          <div class="switch" id="sw-auto" onclick="toggleAuto()"><i></i></div></div>
+        <div class="rule"><span class="rl">Counts as mastery at or above</span>
+          <input type="number" id="masteryThresh" min="50" max="100" value="80"> <span class="muted">%</span></div>
+        <div class="rule"><span class="rl">Growth bonus when a revision improves by</span>
+          <input type="number" id="growthDelta" min="5" max="50" value="15"> <span class="muted">pts</span></div>
+      </div>
+      <div class="iep" style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#F4F6FC;border:1px solid #E5E8F4;font-size:13px;line-height:1.55">
+        <b>Aligning with IEP &amp; 504 plans.</b> XP rules are class-wide, so keep them accommodation-friendly rather than
+        creating separate rules per student: leave <em>revision</em> and <em>persistence</em> XP at or above <em>completion</em>
+        so effort counts as much as first-try accuracy; treat <em>on-time</em> as a bonus, never a penalty (a late submission still
+        earns completion XP); and remember streaks forgive one missed day automatically. For extended-time accommodations, set a
+        Squad-Lock battle's timer to 0 (untimed). Students can turn on bigger buttons, reduced motion, easier-reading text, or
+        calm mode themselves from <em>Access options</em> in any view.
+        <a href="/docs/INCLUSIVE-DESIGN.md" style="color:#4636C4;font-weight:600">Inclusive-design guide →</a>
+      </div>
+      <div style="margin-top:12px"><button class="btn" onclick="saveRules()">Save rules</button></div>
+    </section>
+  </div>
+
+  <!-- AUTO-AWARD RUN -->
+  <section style="--c:var(--blue)">
+    <div class="sec-head"><h2>Run auto-award</h2><span class="tag">reduces hand-tapping</span></div>
+    <p class="muted" style="font-size:13px;margin:0 0 10px">Pick a graded item; QuestBoard reads each student's grade and awards XP + mastery on your rules. Nothing changes in the gradebook.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <select id="cw" style="min-width:240px"></select>
+      <input id="std" placeholder="Standard code (optional, e.g. MATH.6.RP.1)" style="min-width:240px">
+      <input id="maxpts" type="number" placeholder="Max pts" value="100">
+      <button class="btn" onclick="runAutoAward()">Run</button>
+    </div>
+    <div id="award-summary" style="margin-top:12px"></div>
+  </section>
+
+  <!-- CLASS PROGRESS -->
+  <section style="--c:var(--quest)">
+    <div class="sec-head"><h2>Class progress</h2><span class="tag" id="classtag"></span></div>
+    <div id="flags" style="margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="btn ghost sm" id="v-all" onclick="setView('all')">All students</button>
+      <button class="btn ghost sm" id="v-grp" onclick="setView('group')">By level band</button>
+    </div>
+    <div id="classview"></div>
+  </section>
+
+  <!-- TEAM GOALS -->
+  <section style="--c:var(--eco)">
+    <div class="sec-head"><h2>Class goals</h2><span class="tag">cooperative, no rankings</span></div>
+    <div id="goals"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input id="goalTitle" placeholder="Goal (e.g. everyone submits on time)" style="flex:1;min-width:220px">
+      <input id="goalTarget" type="number" placeholder="Target" value="24" style="width:90px">
+      <button class="btn ghost sm" onclick="addGoal()">Add goal</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const qs=new URLSearchParams(location.search);
+const DEMO=qs.get('demo')==='1';
+let courseId=qs.get('courseId')||'demo';
+let QUESTS=[], RULES=null, CLASS=null, GOALS=[], VIEW='all';
+
+const RULE_KEYS=[
+  ['completion','Finish an activity'],['on_time','Turn it in on time'],
+  ['revision','Revise & improve work'],['peer_feedback','Give a classmate feedback'],
+  ['mastery','Reach mastery on a skill'],['battle_win','Beat a Squad-Lock boss'],
+  ['team_contribution','Push a class goal forward']
+];
+const ITEM_TYPES=['Assignment','Quiz assignment','Question','Material','Announcement'];
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+async function api(path,opts){ if(DEMO) return null; const r=await fetch(path,opts);
+  if(r.status===401){const j=await r.json();if(j.authUrl){location.href=j.authUrl;return null;}} return r.json(); }
+
+// ---------- demo seed ----------
+function seedDemo(){
+  QUESTS=[{id:'q1',title:'Fractions: The Underground Line',itemType:'Assignment',nodes:[
+    {id:'n1',title:'Warm-up practice set',itemType:'Material',xp:15},
+    {id:'n2',title:'Concept check quiz',itemType:'Quiz assignment',xp:25},
+    {id:'n3',title:'Real-world problems',itemType:'Assignment',xp:30},
+    {id:'n4',title:'Mastery path (choice)',itemType:'Assignment',xp:40}
+  ]}];
+  RULES=JSON.parse(JSON.stringify(DEFAULT_RULES));
+  GOALS=[{id:'g1',title:'Everyone submits the unit project on time',target:24,progress:19,unit:'students'},
+         {id:'g2',title:'30 improved resubmissions this unit',target:30,progress:18,unit:'revisions'}];
+  CLASS={rosterCount:5,classXp:1420,avgLevel:3.4,flags:[
+    {kind:'quiet',text:'Marcus H. has not earned XP in 5+ days.'},
+    {kind:'no_mastery',text:'Priya S. is active but hasn\'t reached mastery on any skill yet.'}
+  ],rows:[
+    {name:'Jordan L.',xp:340,level:4,title:'Explorer',badges:4,mastery:1,streak:4,lastActive:Date.now()-3600e3},
+    {name:'Amara K.',xp:410,level:4,title:'Explorer',badges:5,mastery:3,streak:6,lastActive:Date.now()-7200e3},
+    {name:'Priya S.',xp:120,level:2,title:'Recruit',badges:1,mastery:0,streak:1,lastActive:Date.now()-9e6},
+    {name:'Marcus H.',xp:210,level:3,title:'Explorer',badges:2,mastery:1,streak:0,lastActive:Date.now()-6*864e5},
+    {name:'Devin R.',xp:340,level:4,title:'Explorer',badges:3,mastery:2,streak:3,lastActive:Date.now()-1.8e6}
+  ]};
+}
+const DEFAULT_RULES={
+  completion:{enabled:true,xp:20},on_time:{enabled:true,xp:10},revision:{enabled:true,xp:25},
+  peer_feedback:{enabled:true,xp:15},mastery:{enabled:true,xp:40},battle_win:{enabled:true,xp:35},
+  team_contribution:{enabled:true,xp:10},
+  autoAward:{fromGrades:true,masteryThreshold:80,growthBonusXp:15,growthDeltaPct:15}
+};
+
+// ---------- boot ----------
+async function boot(){
+  if(DEMO){ document.getElementById('demopill').style.display='inline-block';
+    document.getElementById('course').innerHTML='<option>Demo Class · Period 3</option>';
+    document.getElementById('cw').innerHTML='<option>Fractions unit test</option><option>Ecosystems project</option>';
+    seedDemo(); paintAll(); return; }
+  const courses=await api('/questboard/api/quests?courseId='+courseId); // triggers auth if needed
+  const cs=await api('/dashboard/api/courses'); if(!cs) return;
+  const sel=document.getElementById('course'); sel.innerHTML='';
+  cs.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name+(c.section?' · '+c.section:'');sel.appendChild(o);});
+  if(cs[0]) courseId=cs[0].id; sel.value=courseId;
+  sel.onchange=()=>{courseId=sel.value;refresh();};
+  refresh();
+}
+async function refresh(){
+  RULES=await api('/questboard/api/rules?courseId='+courseId)||DEFAULT_RULES;
+  QUESTS=await api('/questboard/api/quests?courseId='+courseId)||[];
+  CLASS=await api('/questboard/api/class?courseId='+courseId)||{rows:[],flags:[],goals:[]};
+  GOALS=CLASS.goals||[];
+  await loadCourseWork();
+  paintAll();
+}
+async function loadCourseWork(){
+  const cw=await api('/questboard/api/coursework?courseId='+courseId)||[];
+  const sel=document.getElementById('cw'); sel.innerHTML='';
+  if(!cw.length){ sel.innerHTML='<option value="">No graded items found</option>'; return; }
+  cw.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.title;
+    o.dataset.max=c.maxPoints??'';sel.appendChild(o);});
+  sel.onchange=()=>{const m=sel.selectedOptions[0]?.dataset.max;if(m)document.getElementById('maxpts').value=m;};
+  sel.onchange();
+}
+function paintAll(){ paintQuests(); paintRules(); paintClass(); paintGoals(); }
+
+// ---------- quest builder ----------
+function paintQuests(){
+  const host=document.getElementById('quests'); host.innerHTML='';
+  QUESTS.forEach((q,qi)=>{
+    const box=document.createElement('div'); box.className='quest';
+    const head=document.createElement('div'); head.className='qhead';
+    head.innerHTML='<input value="'+esc(q.title)+'" oninput="QUESTS['+qi+'].title=this.value">'
+      +'<button class="del" title="delete quest" onclick="QUESTS.splice('+qi+',1);paintQuests()">✕</button>';
+    box.appendChild(head);
+    const list=document.createElement('div'); list.dataset.qi=qi;
+    (q.nodes||[]).forEach((n,ni)=> list.appendChild(nodeEl(qi,ni,n)) );
+    box.appendChild(list);
+    const add=document.createElement('button'); add.className='btn ghost sm'; add.textContent='+ Step';
+    add.onclick=()=>{ q.nodes=q.nodes||[]; q.nodes.push({id:'n_'+Date.now(),title:'New step',itemType:'Assignment',xp:20}); paintQuests(); };
+    box.appendChild(add);
+    host.appendChild(box);
+  });
+}
+function nodeEl(qi,ni,n){
+  const d=document.createElement('div'); d.className='node'; d.draggable=true; d.dataset.qi=qi; d.dataset.ni=ni;
+  d.innerHTML='<span class="grip">⋮⋮</span>'
+    +'<input class="nt" value="'+esc(n.title)+'" oninput="QUESTS['+qi+'].nodes['+ni+'].title=this.value">'
+    +'<select onchange="QUESTS['+qi+'].nodes['+ni+'].itemType=this.value">'+ITEM_TYPES.map(t=>'<option'+(t===n.itemType?' selected':'')+'>'+t+'</option>').join('')+'</select>'
+    +'<input class="xp" type="number" value="'+(n.xp??20)+'" oninput="QUESTS['+qi+'].nodes['+ni+'].xp=+this.value"> <span class="muted" style="font-size:11px">XP</span>'
+    +'<button class="del" onclick="QUESTS['+qi+'].nodes.splice('+ni+',1);paintQuests()">✕</button>';
+  d.addEventListener('dragstart',e=>{d.classList.add('drag');e.dataTransfer.setData('text',qi+':'+ni);});
+  d.addEventListener('dragend',()=>d.classList.remove('drag'));
+  d.addEventListener('dragover',e=>e.preventDefault());
+  d.addEventListener('drop',e=>{e.preventDefault();const [fq,fn]=e.dataTransfer.getData('text').split(':').map(Number);
+    if(fq!==qi) return; const arr=QUESTS[qi].nodes; const [m]=arr.splice(fn,1); arr.splice(ni,0,m); paintQuests();});
+  return d;
+}
+function addQuest(){ QUESTS.push({id:'q_'+Date.now(),title:'New quest',itemType:'Assignment',
+  nodes:[{id:'n_'+Date.now(),title:'First step',itemType:'Assignment',xp:20}]}); paintQuests(); }
+async function saveQuests(){ if(DEMO){toast('Quests saved (preview)');return;}
+  await api('/questboard/api/quests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId,quests:QUESTS})}); toast('Quests saved'); }
+
+// ---------- rules ----------
+function paintRules(){
+  const host=document.getElementById('rules'); host.innerHTML='';
+  RULE_KEYS.forEach(([k,label])=>{
+    const r=RULES[k]||{enabled:true,xp:0};
+    const row=document.createElement('div'); row.className='rule';
+    row.innerHTML='<span class="rl">'+label+'</span>'
+      +'<input type="number" value="'+(r.xp||0)+'" style="width:64px" oninput="RULES[\''+k+'\'].xp=+this.value"><span class="muted" style="font-size:12px">XP</span>'
+      +'<div class="switch'+(r.enabled?' on':'')+'" onclick="RULES[\''+k+'\'].enabled=!RULES[\''+k+'\'].enabled;this.classList.toggle(\'on\')"><i></i></div>';
+    host.appendChild(row);
+  });
+  const a=RULES.autoAward||DEFAULT_RULES.autoAward;
+  document.getElementById('sw-auto').classList.toggle('on',!!a.fromGrades);
+  document.getElementById('masteryThresh').value=a.masteryThreshold;
+  document.getElementById('growthDelta').value=a.growthDeltaPct;
+}
+function toggleAuto(){ RULES.autoAward=RULES.autoAward||{...DEFAULT_RULES.autoAward};
+  RULES.autoAward.fromGrades=!RULES.autoAward.fromGrades; document.getElementById('sw-auto').classList.toggle('on'); }
+async function saveRules(){
+  RULES.autoAward=RULES.autoAward||{...DEFAULT_RULES.autoAward};
+  RULES.autoAward.masteryThreshold=+document.getElementById('masteryThresh').value;
+  RULES.autoAward.growthDeltaPct=+document.getElementById('growthDelta').value;
+  if(DEMO){toast('Rules saved (preview)');return;}
+  await api('/questboard/api/rules',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId,rules:RULES})}); toast('Rules saved'); }
+
+// ---------- auto-award ----------
+async function runAutoAward(){
+  const std=document.getElementById('std').value.trim();
+  if(DEMO){ document.getElementById('award-summary').innerHTML=summaryTable([
+    {student:'Jordan L.',pct:88,onTime:true,xp:360},{student:'Amara K.',pct:94,onTime:true,xp:430},
+    {student:'Priya S.',pct:71,onTime:false,xp:140},{student:'Marcus H.',pct:80,onTime:true,xp:245},
+    {student:'Devin R.',pct:66,onTime:true,xp:360}], 5); toast('Awarded 5 students (preview)'); return; }
+  const cwSel=document.getElementById('cw');
+  const res=await api('/questboard/api/auto-award',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({courseId,courseWorkId:cwSel.value,standard:std||undefined,standardLabel:std||undefined,maxPoints:+document.getElementById('maxpts').value})});
+  if(res?.ok){ document.getElementById('award-summary').innerHTML=summaryTable(res.summary,res.awarded); toast('Awarded '+res.awarded+' students'); refresh(); }
+}
+function summaryTable(rows,n){
+  return '<div class="muted" style="font-size:12px;margin-bottom:6px">'+n+' students awarded</div>'
+    +'<table><tr><th>Student</th><th>Score</th><th>On time</th><th>Total XP</th></tr>'
+    +rows.map(r=>'<tr><td>'+esc(r.student)+'</td><td>'+r.pct+'%</td><td>'+(r.onTime?'✓':'—')+'</td><td>'+r.xp+'</td></tr>').join('')+'</table>';
+}
+
+// ---------- class progress ----------
+function paintClass(){
+  document.getElementById('classtag').textContent=(CLASS.rosterCount||CLASS.rows.length)+' students · '+(CLASS.classXp||0)+' class XP';
+  const f=document.getElementById('flags'); f.innerHTML='';
+  (CLASS.flags||[]).forEach(fl=>{const d=document.createElement('div');d.className='flag';d.innerHTML='⚑ '+esc(fl.text);f.appendChild(d);});
+  if(!(CLASS.flags||[]).length) f.innerHTML='<div class="muted" style="font-size:13px">No students need attention right now. 🎉</div>';
+  document.getElementById('v-all').classList.toggle('btn',VIEW==='all'); 
+  renderClassView();
+}
+function setView(v){VIEW=v;renderClassView();}
+function renderClassView(){
+  const host=document.getElementById('classview');
+  const rows=(CLASS.rows||[]).slice();
+  if(VIEW==='group'){
+    const bands={'Getting started (Lvl 1-2)':[],'Building (Lvl 3-4)':[],'Soaring (Lvl 5+)':[]};
+    rows.forEach(r=>{ (r.level<=2?bands['Getting started (Lvl 1-2)']:r.level<=4?bands['Building (Lvl 3-4)']:bands['Soaring (Lvl 5+)']).push(r); });
+    host.innerHTML=Object.entries(bands).map(([b,rs])=>'<h3 style="font-size:14px;margin:12px 0 4px">'+b+' <span class="muted" style="font-weight:400">('+rs.length+')</span></h3>'+table(rs)).join('');
+  } else host.innerHTML=table(rows);
+}
+function table(rows){
+  if(!rows.length) return '<p class="muted" style="font-size:13px">No students.</p>';
+  return '<table><tr><th>Student</th><th>Level</th><th>XP</th><th>Badges</th><th>Mastery</th><th>Streak</th></tr>'
+    +rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td><span class="pill">Lvl '+r.level+' · '+esc(r.title||'')+'</span></td>'
+      +'<td>'+r.xp+'</td><td>'+r.badges+'</td><td>'+r.mastery+'</td><td>'+(r.streak||0)+'🔥</td></tr>').join('')+'</table>';
+}
+
+// ---------- goals ----------
+function paintGoals(){
+  const host=document.getElementById('goals'); host.innerHTML='';
+  if(!GOALS.length){host.innerHTML='<p class="muted" style="font-size:13px">No class goals yet.</p>';return;}
+  GOALS.forEach(g=>{const pct=Math.min(100,Math.round(g.progress/g.target*100));
+    const d=document.createElement('div');d.className='goal';
+    d.innerHTML='<div style="display:flex;justify-content:space-between"><b style="font-size:13.5px">'+esc(g.title)+'</b>'
+      +'<span class="muted" style="font-size:12px">'+g.progress+'/'+g.target+' '+esc(g.unit||'')+'</span></div>'
+      +'<div class="gbar"><i style="width:'+pct+'%"></i></div>';
+    host.appendChild(d);});
+}
+async function addGoal(){
+  const title=document.getElementById('goalTitle').value.trim(); const target=+document.getElementById('goalTarget').value;
+  if(!title) return; const goal={id:'g_'+Date.now(),title,target,progress:0,unit:'students'};
+  if(DEMO){GOALS.push(goal);paintGoals();document.getElementById('goalTitle').value='';toast('Goal added (preview)');return;}
+  const res=await api('/questboard/api/teamgoals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId,goal})});
+  if(res?.ok){GOALS=res.goals;paintGoals();document.getElementById('goalTitle').value='';toast('Goal added');}
+}
+
+boot();
+</script>
+</body>
+</html>

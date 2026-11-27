@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quest Suite — Teacher Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2F4F8; --surface:#FFFFFF; --ink:#1B2333; --mut:#66708C; --line:#E1E5EF;
+    --quest:#7C5CFF; --eco:#1F9E74; --ember:#F0662F; --blue:#2F6FED; --warn:#B7791F; --warnbg:#FFF4DC;
+  }
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.015em}
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--mut);font-weight:600}
+  h1{font-size:26px;margin:4px 0 0}
+  select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:500 14px Inter;color:var(--ink)}
+  .demo-pill{background:#EDE9FF;color:var(--quest);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
+
+  /* Signature: game-HUD vitals strip */
+  .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:20px}
+  .vital{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+  .vital::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+  .vital .lbl{font-size:12px;color:var(--mut);font-weight:600}
+  .vital .num{font:700 26px 'Space Grotesk';margin:2px 0 8px}
+  .xp{height:8px;background:var(--bg);border-radius:999px;overflow:hidden}
+  .xp i{display:block;height:100%;background:var(--c);border-radius:999px;transition:width .8s ease}
+  .vital .cap{font-size:11.5px;color:var(--mut);margin-top:6px}
+
+  .flags{margin-bottom:20px}
+  .flag{display:flex;gap:10px;align-items:center;background:var(--warnbg);border:1px solid #F1DFB4;color:var(--warn);
+        border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:8px;font-weight:500}
+
+  section{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;border-top:4px solid var(--c)}
+  section h2{font-size:17px;margin:0} 
+  .sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+  .sec-head .tag{font-size:12px;color:var(--mut)}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  .nodebar{display:flex;gap:4px}
+  .dot{width:22px;height:10px;border-radius:4px;background:var(--line)}
+  .dot.done{background:var(--quest)} .dot.await{background:var(--warn)}
+  .pill{border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:600}
+  .pill.scribe{background:#EDE9FF;color:var(--quest)} .pill.architect{background:#E3F2FF;color:var(--blue)}
+  .pill.orator{background:#FFE9DE;color:var(--ember)} .pill.none{background:var(--bg);color:var(--mut)}
+  .pill.decoder{background:#E3F2FF;color:var(--blue)} .pill.ok{background:#E1F5EC;color:var(--eco)}
+
+  .eco-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+  .eco-stat{background:var(--bg);border-radius:12px;padding:12px 14px}
+  .eco-stat b{font:700 20px 'Space Grotesk'} .eco-stat span{display:block;font-size:12px;color:var(--mut)}
+  .log{font-size:13px;color:var(--mut);line-height:1.9;margin:0;padding-left:18px}
+
+  .battles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .bcard{background:var(--bg);border-radius:12px;padding:14px}
+  .bcard h3{font-size:14px;margin:0 0 8px}
+  .hp{height:10px;background:#E7D6CE;border-radius:999px;overflow:hidden;margin:6px 0}
+  .hp i{display:block;height:100%;background:linear-gradient(90deg,var(--ember),#FFB07A)}
+  .roles{font-size:12px;color:var(--mut);line-height:1.8}
+  .done-chip{float:right;font-size:11px;font-weight:700;color:var(--eco)}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:8px}
+  a{color:var(--blue)}
+</style>
+<script src="/public/a11y.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Classroom Quest Suite</div>
+      <h1>Mission Control</h1>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="demo-pill" id="demoPill" hidden>Sample data — connect Google to go live</span>
+      <select id="coursePick"><option>Loading courses…</option></select>
+    </div>
+  </header>
+
+  <div class="hud" id="hud"></div>
+  <div class="flags" id="flags"></div>
+
+  <section style="--c:var(--quest)">
+    <div class="sec-head"><h2>🗺️ QuestMap — branching mastery</h2><span class="tag" id="qtag"></span></div>
+    <div id="questTable"></div>
+  </section>
+
+  <section style="--c:var(--eco)">
+    <div class="sec-head"><h2>🌿 EcoRealm — class world</h2><span class="tag" id="etag"></span></div>
+    <div id="ecoPanel"></div>
+  </section>
+
+  <section style="--c:var(--ember)">
+    <div class="sec-head"><h2>⚔️ Squad-Lock — boss battles</h2><span class="tag" id="btag"></span></div>
+    <div class="battles" id="battlePanel"></div>
+  </section>
+
+  <footer>Data refreshes every 30s · grades sync through Classroom grade passback · no student data leaves your Google Workspace tenant + this app's database.</footer>
+</div>
+
+<script>
+/* ── Demo dataset: 6th-grade math, Period 3 ─────────────────────── */
+const DEMO = {
+  rosterCount: 24,
+  quests: [{
+    title:'Fractions: The Underground Line', nodes:4, threshold:80,
+    students:[
+      {name:'Ava Chen',       done:4, awaiting:0, path:'architect', pathDone:true},
+      {name:'Marcus Boyd',    done:3, awaiting:1, path:null,        pathDone:false},
+      {name:'Priya Nair',     done:4, awaiting:0, path:'scribe',    pathDone:false, stalledDays:4},
+      {name:'Diego Santos',   done:2, awaiting:0, path:null,        pathDone:false},
+      {name:'Lena Kowalski',  done:4, awaiting:0, path:'orator',    pathDone:true},
+      {name:'Sam Okafor',     done:1, awaiting:1, path:null,        pathDone:false},
+    ]}],
+  realm:{
+    resources:{water:11,solar:9,timber:4}, built:['Greenhouse','River Bridge'],
+    vote:{open:true, leader:'Windmill', tally:'14 of 19 votes in'},
+    log:['Whole class turned in “Ecosystems Lab” on time · +3 water +2 solar',
+         'Maya answered a peer question in the Stream · +2 solar',
+         'Revision wave on “Habitat Report” drafts · +4 timber',
+         'The class built the River Bridge! 🎉']},
+  battles:[{
+    title:'The Equation Golem', startedAt:Date.now()-14*60000,
+    squads:[
+      {name:'Squad 1',hp:100,maxHp:100,finished:true, members:[{name:'Ava',role:'decoder'},{name:'Ben',role:'architect'},{name:'Cy',role:'scribe'}]},
+      {name:'Squad 2',hp:80, maxHp:100,finished:true, members:[{name:'Dee',role:'decoder'},{name:'Eli',role:'architect'},{name:'Fay',role:'scribe'}]},
+      {name:'Squad 3',hp:70, maxHp:100,finished:false,members:[{name:'Gus',role:'decoder'},{name:'Hana',role:'architect'},{name:'Ian',role:'scribe'}]},
+      {name:'Squad 4',hp:20, maxHp:100,finished:false,members:[{name:'Joy',role:'decoder'},{name:'Kai',role:'architect'},{name:'Lia',role:'scribe'}]},
+    ]}],
+  flags:[
+    {kind:'stalled',text:'Priya Nair chose the Scribe path in “Fractions: The Underground Line” 4 days ago with no completion.'},
+    {kind:'lowhp', text:'Squad 4 is at 20 HP in “The Equation Golem” — consider dropping a hint.'},
+  ],
+};
+
+const $ = id => document.getElementById(id);
+
+function renderHUD(d){
+  const q=d.quests[0], onPath=q?q.students.filter(s=>s.path).length:0, total=q?q.students.length:0;
+  const battle=d.battles[0], won=battle?battle.squads.filter(s=>s.finished).length:0;
+  const upgrades=d.realm?d.realm.built.length:0;
+  $('hud').innerHTML=[
+    {c:'var(--quest)',lbl:'Quest progress',num:`${onPath}/${total}`,pct:total?onPath/total*100:0,cap:'students have unlocked their mastery path'},
+    {c:'var(--eco)',lbl:'Realm upgrades built',num:upgrades,pct:Math.min(100,upgrades*25),cap:d.realm?.vote?.open?`vote open — ${d.realm.vote.tally}`:'no vote open'},
+    {c:'var(--ember)',lbl:'Boss battle',num:`${won}/${battle?battle.squads.length:0}`,pct:battle?won/battle.squads.length*100:0,cap:'squads have defeated the boss'},
+    {c:'var(--blue)',lbl:'Class roster',num:d.rosterCount,pct:100,cap:'synced live from Google Classroom'},
+  ].map(v=>`<div class="vital" style="--c:${v.c}"><div class="lbl">${v.lbl}</div><div class="num">${v.num}</div>
+    <div class="xp"><i style="width:${v.pct}%"></i></div><div class="cap">${v.cap}</div></div>`).join('');
+}
+
+function renderFlags(d){
+  $('flags').innerHTML=(d.flags||[]).map(f=>`<div class="flag">${f.kind==='lowhp'?'⚔️':'⏳'} ${f.text}</div>`).join('');
+}
+
+function renderQuests(d){
+  const q=d.quests[0];
+  if(!q){$('questTable').innerHTML='<p style="color:var(--mut);font-size:13px">No active quests. Teachers attach QuestMap from any assignment\'s Add-ons menu.</p>';return;}
+  $('qtag').textContent=`${q.title} · ${q.nodes} nodes · unlock at ${q.threshold}%`;
+  $('questTable').innerHTML=`<table><tr><th>Student</th><th>Node progress</th><th>Mastery path</th><th>Status</th></tr>
+    ${q.students.map(s=>`<tr>
+      <td><b>${s.name}</b></td>
+      <td><div class="nodebar">${Array.from({length:q.nodes},(_,i)=>`<div class="dot ${i<s.done?'done':i<s.done+s.awaiting?'await':''}"></div>`).join('')}</div></td>
+      <td>${s.path?`<span class="pill ${s.path}">${s.path[0].toUpperCase()+s.path.slice(1)}</span>`:'<span class="pill none">choosing…</span>'}</td>
+      <td style="color:var(--mut)">${s.pathDone?'<span class="pill ok">✓ Mastery shown</span>':s.stalledDays?`⚠ stalled ${s.stalledDays}d`:s.awaiting?'awaiting your grade':`node ${s.done+1} of ${q.nodes}`}</td>
+    </tr>`).join('')}</table>`;
+}
+
+function renderEco(d){
+  const r=d.realm;
+  if(!r){$('ecoPanel').innerHTML='<p style="color:var(--mut);font-size:13px">No world yet — pin EcoRealm to the top of the Classwork tab to create one.</p>';return;}
+  $('etag').textContent=r.vote?.open?`build vote open — leading: ${r.vote.leader}`:'world idle';
+  $('ecoPanel').innerHTML=`
+    <div class="eco-row">
+      <div class="eco-stat"><b>💧 ${r.resources.water}</b><span>water · on-time streaks</span></div>
+      <div class="eco-stat"><b>☀️ ${r.resources.solar}</b><span>solar · peer help</span></div>
+      <div class="eco-stat"><b>🪵 ${r.resources.timber}</b><span>timber · revisions</span></div>
+      <div class="eco-stat"><b>🏗️ ${r.built.length}</b><span>built: ${r.built.join(', ')}</span></div>
+    </div>
+    <ol class="log">${r.log.map(l=>`<li>${l}</li>`).join('')}</ol>`;
+}
+
+function renderBattles(d){
+  const b=d.battles[0];
+  if(!b){$('battlePanel').innerHTML='<p style="color:var(--mut);font-size:13px">No battles run yet.</p>';return;}
+  const mins=Math.floor((Date.now()-b.startedAt)/60000);
+  $('btag').textContent=`${b.title} · running ${mins} min`;
+  $('battlePanel').innerHTML=b.squads.map(s=>`
+    <div class="bcard"><h3>${s.name} ${s.finished?'<span class="done-chip">✓ DEFEATED</span>':''}</h3>
+      <div class="hp"><i style="width:${s.hp/s.maxHp*100}%"></i></div>
+      <div style="font-size:12px;color:var(--mut)">${s.hp}/${s.maxHp} HP → grade ${Math.round(s.hp/s.maxHp*100)}%</div>
+      <div class="roles">${s.members.map(m=>`${m.name} <span class="pill ${m.role}">${m.role}</span>`).join('<br>')}</div>
+    </div>`).join('');
+}
+
+function renderAll(d){ renderHUD(d); renderFlags(d); renderQuests(d); renderEco(d); renderBattles(d); }
+
+async function boot(){
+  try{
+    const courses=await (await fetch('/dashboard/api/courses')).json();
+    if(!Array.isArray(courses)||!courses.length) throw 0;
+    $('coursePick').innerHTML=courses.map(c=>`<option value="${c.id}">${c.name}${c.section?' · '+c.section:''}</option>`).join('');
+    const load=async()=>renderAll(await (await fetch(`/dashboard/api/overview?courseId=${$('coursePick').value}`)).json());
+    $('coursePick').onchange=load; await load(); setInterval(load,30000);
+  }catch{
+    $('demoPill').hidden=false;
+    $('coursePick').innerHTML='<option>Grade 6 Math · Period 3 (sample)</option>';
+    renderAll(DEMO);
+  }
+}
+boot();
+</script>
+</body>
+</html>

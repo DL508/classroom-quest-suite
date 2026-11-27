@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squad-Lock</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#1A1210;--panel:#2A1B16;--line:#4A2E23;--ember:#FF7847;--ember-soft:#FFB59A;
+        --hp:#FF4D5E;--ok:#37C989;--ink:#F5EAE4;--mut:#C09A88}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  h1,h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-.01em}
+  .wrap{max-width:780px;margin:0 auto;padding:20px}
+  .eyebrow{color:var(--ember-soft);font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+  h1{font-size:22px;margin:4px 0 2px} .sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+
+  .boss{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .boss .face{font-size:44px;animation:loom 3s ease-in-out infinite}
+  @keyframes loom{50%{transform:translateY(-4px) scale(1.04)}}
+  .hpbar{flex:1}.hpbar .track{height:14px;background:#160D0A;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .hpbar .fill{height:100%;background:linear-gradient(90deg,var(--hp),#FF8A5C);transition:width .5s;border-radius:999px}
+  .hpbar span{font-size:12px;color:var(--mut)}
+  .timer{font:700 20px 'Space Grotesk';color:var(--ember)}
+
+  .squad{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+  .mate{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px}
+  .mate b{color:var(--ember-soft)}
+  .mate.me{border-color:var(--ember);box-shadow:0 0 10px rgba(255,120,71,.35)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:10px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  .rolechip{display:inline-block;background:#3A2118;color:var(--ember-soft);border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600;margin-bottom:8px}
+  .source{background:#160D0A;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
+  .pieces{display:flex;flex-wrap:wrap;gap:8px}
+  .piece{background:#160D0A;border:2px solid var(--line);border-radius:10px;padding:10px 14px;cursor:grab;font-size:13px;user-select:none;transition:.15s}
+  .piece:hover{border-color:var(--ember)} .piece.placed{border-color:var(--ok);opacity:.85}
+  .slotrow{display:flex;gap:8px;flex-wrap:wrap;min-height:52px;border:2px dashed var(--line);border-radius:10px;padding:8px;margin-top:10px}
+  textarea{width:100%;min-height:110px;background:#160D0A;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px;font:14px Inter;resize:vertical}
+  .btn{background:var(--ember);color:#2A0F05;border:0;border-radius:9px;padding:11px 20px;font:700 14px Inter;cursor:pointer;margin-top:10px}
+  .locknote{font-size:12px;color:var(--mut);margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .victory{text-align:center;padding:30px}.victory .face{font-size:60px}
+  button.piece{font:inherit;color:inherit;cursor:pointer}
+</style>
+<script src="a11y.js" defer></script>
+</head>
+<body>
+<div class="wrap" id="app">Summoning the boss…</div>
+
+<script>
+const qs=new URLSearchParams(location.search);
+const ctx={courseId:qs.get('courseId'),itemId:qs.get('itemId'),attachmentId:qs.get('attachmentId'),
+           submissionId:qs.get('submissionId'),demo:qs.get('demo')==='1'||!qs.get('courseId'),
+           demoRole:qs.get('role')||'architect'};
+
+const DEMO={
+  role:ctx.demoRole,squadName:'Squad 3',hp:70,startedAt:Date.now()-4*60000,timerMinutes:20,finished:false,
+  title:'The Equation Golem',
+  teammates:[{name:'Maya R.',role:'decoder'},{name:'Jordan T.',role:'architect'},{name:'Sam K.',role:'scribe'}],
+  payload:{
+    source:'LAB DATA — visible only to you, Decoder:\n\nReactants: __ Fe + __ O₂ → __ Fe₂O₃\nMass before: 55.8g iron, 24.0g oxygen\nMass after: 79.8g product\n\nRead the key numbers OUT LOUD to your Architect. They cannot see this screen.',
+    pieces:['4 Fe','3 O₂','2 Fe₂O₃','1 Fe','2 O₂','3 Fe₂O₃'],arranged:[],
+    hint:'Your squad must give the balanced equation AND state which law it demonstrates.'},
+};
+
+async function api(p,o){ if(ctx.demo) return DEMO; const r=await fetch(p,o); if(!r.ok) throw new Error((await r.json()).error||r.status); return r.json(); }
+
+function header(s){
+  const elapsed=s.startedAt?Math.floor((Date.now()-s.startedAt)/1000):0;
+  const untimed=s.timerMinutes===0; // teacher sets 0 = no time limit (IEP/504 extended-time accommodation)
+  const left=untimed?0:Math.max(0,(s.timerMinutes==null?20:s.timerMinutes)*60-elapsed);
+  const mm=String(Math.floor(left/60)).padStart(2,'0'), ss=String(left%60).padStart(2,'0');
+  return `
+  <div class="eyebrow">Squad-Lock · Boss battle</div>
+  <h1>${s.title}</h1>
+  <p class="sub">${s.squadName} — you can only win by talking to each other. Each of you sees a different screen.</p>
+  <div class="boss">
+    <div class="face">👹</div>
+    <div class="hpbar"><div class="track"><div class="fill" style="width:${s.hp}%"></div></div><span>Boss integrity: ${s.hp}% — wrong locks make it hit back (−10 HP)</span></div>
+    <div class="timer">${untimed?'⏱ Untimed — take the time you need':(s.startedAt?`${mm}:${ss}`:'⏸ waiting')}</div>
+  </div>
+  <div class="squad">${s.teammates.map(t=>`<div class="mate ${t.role===s.role?'me':''}">${t.name} · <b>${cap(t.role)}</b></div>`).join('')}</div>`;
+}
+const cap=r=>r.charAt(0).toUpperCase()+r.slice(1);
+
+function roleView(s){
+  if(s.role==='decoder')return `<div class="panel"><span class="rolechip">🔎 Decoder — only YOU can see the source</span>
+    <div class="source">${s.payload.source}</div>
+    <p class="locknote">Your job: read the important parts out loud. Your Architect's screen is empty without you.</p></div>`;
+  if(s.role==='architect')return `<div class="panel"><span class="rolechip">📐 Architect — only YOU can arrange the pieces</span>
+    <h2>Drag pieces into the build row</h2>
+    <div class="pieces">${s.payload.pieces.map((p,i)=>`<button type="button" class="piece ${(s.payload.arranged||[]).includes(p)?'placed':''}" onclick="place('${p}')">${p}</button>`).join('')}</div>
+    <div class="slotrow" id="slots">${(s.payload.arranged||[]).map(p=>`<div class="piece placed">${p}</div>`).join('')}</div>
+    <button class="btn" onclick="lockIn()">Lock in arrangement</button>
+    <p class="locknote">You can't see the data. Ask your Decoder what the numbers say before you lock — wrong locks cost 10 HP.</p></div>`;
+  return `<div class="panel"><span class="rolechip">✍️ Scribe — only YOU can strike the final blow</span>
+    <h2>Final answer</h2><p class="sub">${s.payload.hint||''}</p>
+    <textarea id="ans" placeholder="Type your squad's final answer…">${s.payload.answer||''}</textarea>
+    <button class="btn" onclick="submitAns()">⚔️ Submit & strike</button>
+    <p class="locknote">This submits for your WHOLE squad and syncs the grade to Classroom. Confirm with both teammates first.</p></div>`;
+}
+
+let arranged=[];
+function place(p){ if(arranged.includes(p))arranged=arranged.filter(x=>x!==p); else arranged.push(p);
+  document.getElementById('slots').innerHTML=arranged.map(x=>`<div class="piece placed">${x}</div>`).join(''); }
+async function lockIn(){
+  const valid = ctx.demo ? arranged.join(' ')==='4 Fe 3 O₂ 2 Fe₂O₃' : null;
+  if(ctx.demo){ if(!valid){DEMO.hp=Math.max(0,DEMO.hp-10);} DEMO.payload.arranged=[...arranged]; boot(); return; }
+  await api('/squadlock/api/arrange',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({courseId:ctx.courseId,attachmentId:ctx.attachmentId,pieces:arranged,valid})}); boot();
+}
+async function submitAns(){
+  const answer=document.getElementById('ans').value;
+  if(ctx.demo){ document.getElementById('app').innerHTML=header(DEMO)+`<div class="panel victory"><div class="face">🏆</div><h2>Boss defeated!</h2><p class="sub">Squad grade synced to Classroom: ${DEMO.hp}/100</p></div>`; return; }
+  const r=await api('/squadlock/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({courseId:ctx.courseId,itemId:ctx.itemId,attachmentId:ctx.attachmentId,answer,submissionId:ctx.submissionId})});
+  document.getElementById('app').innerHTML=header({...lastState,finished:true})+`<div class="panel victory"><div class="face">🏆</div><h2>Boss defeated!</h2><p class="sub">Squad grade synced: ${r.points} pts (teacher can adjust before returning).</p></div>`;
+}
+
+let lastState=null;
+async function boot(){
+  try{
+    const s=await api(`/squadlock/api/state?courseId=${ctx.courseId}&itemId=${ctx.itemId}&attachmentId=${ctx.attachmentId}`);
+    lastState=s;
+    if(s.role==='teacher'){ document.getElementById('app').innerHTML=header({...s.battle,hp:100,teammates:[],role:'',squadName:`${s.squads.length} squads formed`,startedAt:s.startedAt,title:s.battle.title})+
+      `<div class="panel"><h2>Command tent</h2><p class="sub">${s.squads.map(q=>`${q.name}: ${q.hp} HP ${q.finished?'✓ done':''}`).join(' · ')}</p>
+       <button class="btn" onclick="startBattle()">▶ Start battle for everyone</button>
+       <p class="locknote">Live squad detail is in the <a href="/dashboard" target="_blank" style="color:var(--ember-soft)">teacher dashboard ↗</a></p></div>`; return; }
+    if(s.role==='unassigned'){ document.getElementById('app').innerHTML='<h1>Hold tight</h1><p class="sub">Your teacher hasn\\'t added you to a squad yet.</p>'; return; }
+    arranged=[...(s.payload?.arranged||[])];
+    document.getElementById('app').innerHTML=header(s)+roleView(s);
+  }catch(e){ lastState=DEMO; arranged=[...DEMO.payload.arranged]; document.getElementById('app').innerHTML=header(DEMO)+roleView(DEMO); }
+}
+async function startBattle(){ await api('/squadlock/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({courseId:ctx.courseId,itemId:ctx.itemId,attachmentId:ctx.attachmentId})}); boot(); }
+boot(); if(!ctx.demo) setInterval(boot,8000); // near-real-time squad sync
+</script>
+</body>
+</html>

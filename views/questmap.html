@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuestMap</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2333; --bg:#12182B; --panel:#1C2440; --line:#2A3355;
+    --quest:#7C5CFF; --quest-soft:#B7A6FF; --ok:#37C989; --warn:#FFB020; --lock:#5A648A;
+    --paper:#F2F4F8;
+  }
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:#E9ECF6}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.01em}
+  .wrap{max-width:760px;margin:0 auto;padding:20px}
+  .eyebrow{color:var(--quest-soft);font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+  h1{font-size:22px;margin:4px 0 2px}
+  .sub{color:#9AA3C7;font-size:13px;margin:0 0 18px}
+
+  /* Subway map */
+  .map{position:relative;padding:10px 0 4px}
+  .track{position:absolute;left:23px;top:18px;bottom:18px;width:4px;background:var(--line);border-radius:2px}
+  .track-fill{position:absolute;left:23px;top:18px;width:4px;background:linear-gradient(var(--quest),var(--ok));border-radius:2px;transition:height .6s ease}
+  .node{position:relative;display:flex;gap:14px;align-items:flex-start;padding:10px 0;z-index:1}
+  .pip{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px;
+       background:var(--panel);border:3px solid var(--line);transition:.3s}
+  .node.complete .pip{border-color:var(--ok);background:#12351F;box-shadow:0 0 14px rgba(55,201,137,.45)}
+  .node.active   .pip{border-color:var(--quest);box-shadow:0 0 16px rgba(124,92,255,.55);animation:pulse 1.8s infinite}
+  .node.awaiting .pip{border-color:var(--warn)}
+  .node.locked   .pip{filter:grayscale(1);opacity:.45}
+  @keyframes pulse{50%{box-shadow:0 0 26px rgba(124,92,255,.85)}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;flex:1}
+  .node.locked .card{opacity:.5}
+  .card b{font-size:14px}
+  .meta{font-size:12px;color:#9AA3C7;margin-top:3px}
+  .badge{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 9px;margin-left:6px}
+  .badge.ok{background:#12351F;color:var(--ok)} .badge.warn{background:#3A2E10;color:var(--warn)}
+  .badge.lock{background:#232A45;color:var(--lock)} .badge.go{background:#241B4D;color:var(--quest-soft)}
+
+  /* Branch choice */
+  .fork{margin-top:16px;border-top:1px dashed var(--line);padding-top:16px}
+  .paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:10px}
+  .path{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:.2s}
+  .path:hover{border-color:var(--quest);transform:translateY(-2px)}
+  .path.chosen{border-color:var(--ok);background:#152A22}
+  .path .icon{font-size:26px} .path b{display:block;margin:8px 0 4px;font-size:14px}
+  .path p{margin:0;font-size:12px;color:#9AA3C7}
+  .path:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+  /* Teacher setup */
+  .setup{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:8px}
+  .setup label{display:block;font-size:12px;color:#9AA3C7;margin:12px 0 4px}
+  .setup input,.setup select{width:100%;background:#0E1424;border:1px solid var(--line);color:#E9ECF6;border-radius:8px;padding:9px 11px;font:inherit}
+  .btn{background:var(--quest);color:#fff;border:0;border-radius:9px;padding:11px 20px;font:600 14px Inter;cursor:pointer;margin-top:16px}
+  .btn:hover{filter:brightness(1.1)}
+  .hint{font-size:12px;color:#9AA3C7;margin-top:10px}
+  a{color:var(--quest-soft)}
+</style>
+<script src="/public/a11y.js" defer></script>
+</head>
+<body>
+<div class="wrap" id="app">Loading your quest…</div>
+
+<script>
+const qs = new URLSearchParams(location.search);
+const ctx = { view: qs.get('view') || 'student', courseId: qs.get('courseId'), itemId: qs.get('itemId'),
+              attachmentId: qs.get('attachmentId'), addOnToken: qs.get('addOnToken'), demo: qs.get('demo') === '1' };
+
+const DEMO_STATE = {
+  role:'student', title:'Fractions: The Underground Line', threshold:80, pathsUnlocked:false, chosenPath:null,
+  nodes:[
+    {label:'Intro to Fractions', icon:'🚉', state:'complete', pct:92, passed:true, unlocked:true},
+    {label:'Equivalent Fractions', icon:'🚇', state:'complete', pct:85, passed:true, unlocked:true},
+    {label:'Comparing Fractions', icon:'🛤️', state:'active', pct:null, passed:false, unlocked:true},
+    {label:'Boss Checkpoint', icon:'🏰', state:'locked', pct:null, passed:false, unlocked:false},
+  ],
+  paths:[
+    {id:'scribe',   icon:'✍️', label:'The Scribe',    desc:'Write a short story that teaches the concept.'},
+    {id:'architect',icon:'📐', label:'The Architect', desc:'Build a visual model in Google Slides.'},
+    {id:'orator',   icon:'🎙️', label:'The Orator',   desc:'Record a 2-minute explanation.'},
+  ],
+};
+
+async function api(path, opts){
+  if (ctx.demo) return DEMO_STATE;
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error((await r.json()).error || r.status);
+  return r.json();
+}
+
+function stateBadge(n){
+  return {complete:'<span class="badge ok">✓ Cleared</span>',
+          active:'<span class="badge go">▶ Your stop</span>',
+          awaiting:'<span class="badge warn">⏳ Awaiting grade</span>',
+          locked:'<span class="badge lock">🔒 Locked</span>'}[n.state];
+}
+
+function renderStudent(s){
+  const done = s.nodes.filter(n=>n.state==='complete').length;
+  const fillPct = s.nodes.length>1 ? (done/(s.nodes.length-1))*100 : 0;
+  document.getElementById('app').innerHTML = `
+    <div class="eyebrow">QuestMap · Micro-quest</div>
+    <h1>${s.title}</h1>
+    <p class="sub">Clear each stop with ${s.threshold}%+ to open the next one. ${done}/${s.nodes.length} stops cleared.</p>
+    <div class="map">
+      <div class="track"></div><div class="track-fill" style="height:${fillPct}%"></div>
+      ${s.nodes.map(n=>`
+        <div class="node ${n.state}">
+          <div class="pip">${n.icon||'📍'}</div>
+          <div class="card"><b>${n.label}</b>${stateBadge(n)}
+            <div class="meta">${n.pct!=null?`Your score: ${n.pct}%`:n.state==='locked'?'Clear the previous stop to unlock':n.state==='awaiting'?'Turned in — your teacher is grading':'Open this assignment in Classwork to play'}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="fork">
+      <div class="eyebrow">Final challenge — choose your path</div>
+      <p class="sub" style="margin-top:4px">${s.pathsUnlocked?'All stops cleared! Pick how you\\'ll prove mastery — every path is worth the same points.':'Clear every stop to unlock your choice.'}</p>
+      <div class="paths">
+        ${s.paths.map(p=>`
+          <button class="path ${s.chosenPath===p.id?'chosen':''}" ${!s.pathsUnlocked&&s.chosenPath!==p.id?'disabled':''} onclick="choose('${p.id}')">
+            <span class="icon">${p.icon}</span><b>${p.label}</b><p>${p.desc}</p>
+          </button>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderTeacher(s){
+  const rows = Object.entries(s.progress||{}).map(([uid,p])=>`<div class="card" style="margin:6px 0"><b>${uid}</b><div class="meta">Chose: ${p.chosenPath||'—'}</div></div>`).join('') || '<p class="sub">No students have opened this quest yet.</p>';
+  document.getElementById('app').innerHTML = `
+    <div class="eyebrow">QuestMap · Teacher view</div>
+    <h1>${s.quest.title}</h1>
+    <p class="sub">${s.quest.nodes.length} nodes · unlock threshold ${s.threshold}% · full analytics in the <a href="/dashboard" target="_blank">teacher dashboard ↗</a></p>
+    ${rows}`;
+}
+
+function renderSetup(){
+  document.getElementById('app').innerHTML = `
+    <div class="eyebrow">QuestMap · New micro-quest</div>
+    <h1>Build a quest line</h1>
+    <div class="setup">
+      <label>Quest title</label><input id="qtitle" placeholder="Fractions: The Underground Line">
+      <label>Unlock threshold (%)</label><input id="qthresh" type="number" value="80" min="50" max="100">
+      <label>Node 1 — Classroom assignment ID</label><input id="n1" placeholder="courseWorkId (from the assignment URL)">
+      <label>Node 2</label><input id="n2"><label>Node 3</label><input id="n3">
+      <p class="hint">Tip: keep it to 3–5 nodes. Middle schoolers engage with short quest lines, not semester-long trees.</p>
+      <button class="btn" onclick="saveQuest()">Attach quest to this assignment</button>
+    </div>`;
+}
+
+async function choose(pathId){
+  if (ctx.demo){ DEMO_STATE.chosenPath=pathId; DEMO_STATE.pathsUnlocked=true; renderStudent(DEMO_STATE); return; }
+  await api('/questmap/api/choose-path',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({courseId:ctx.courseId,attachmentId:ctx.attachmentId,pathId})});
+  boot();
+}
+
+async function saveQuest(){
+  const nodes=['n1','n2','n3'].map((id,i)=>({courseWorkId:document.getElementById(id).value,label:`Node ${i+1}`,icon:'🚉'})).filter(n=>n.courseWorkId);
+  const quest={title:document.getElementById('qtitle').value||'Untitled Quest',threshold:+document.getElementById('qthresh').value,
+    nodes,paths:[
+      {id:'scribe',icon:'✍️',label:'The Scribe',desc:'Write a short story explaining the concept.',maxPoints:100},
+      {id:'architect',icon:'📐',label:'The Architect',desc:'Build a visual model in Google Slides.',maxPoints:100},
+      {id:'orator',icon:'🎙️',label:'The Orator',desc:'Record a 2-minute explanation.',maxPoints:100}]};
+  await api('/questmap/api/setup',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({courseId:ctx.courseId,itemId:ctx.itemId,addOnToken:ctx.addOnToken,quest})});
+  document.getElementById('app').innerHTML='<h1>Quest attached ✓</h1><p class="sub">You can close this window. Students will see the map when they open the assignment.</p>';
+}
+
+async function boot(){
+  try{
+    if (ctx.view==='setup' && !ctx.attachmentId) return renderSetup();
+    const s = await api(`/questmap/api/state?courseId=${ctx.courseId}&itemId=${ctx.itemId}&attachmentId=${ctx.attachmentId}`);
+    s.role==='teacher' ? renderTeacher(s) : renderStudent(s);
+  }catch(e){
+    if (!ctx.courseId) { renderStudent(DEMO_STATE); return; } // preview outside Classroom
+    document.getElementById('app').innerHTML=`<p class="sub">Couldn't load the quest: ${e.message}</p>`;
+  }
+}
+boot();
+</script>
+</body>
+</html>
