@@ -4,7 +4,7 @@
 
 # Classroom Quest Suite
 
-**Gamified Google Classroom add-ons for grades 6–8 — XP, badges, quests, and streaks that live inside the workflow teachers already use.**
+**Gamified Google Classroom add-ons for K-12 — XP, badges, quests, and streaks that live inside the workflow teachers already use.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-5B4CE0.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-2F6FED.svg)](CHANGELOG.md)
@@ -13,7 +13,7 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-FF7A59.svg)](CONTRIBUTING.md)
 [![Built for K–12](https://img.shields.io/badge/built%20for-K–12%20schools-E8A33D.svg)](#why-we-built-this-for-k12)
 
-[**Live demo**](https://YOUR-USERNAME.github.io/classroom-quest-suite/) · [**Set it up (for admins)**](docs/ADMIN-SETUP-AND-PILOT.md) · [**Deploy to Google Cloud**](docs/IT-ADMIN-DEPLOYMENT-GUIDE.md) · [**Inclusive design**](docs/INCLUSIVE-DESIGN.md)
+[**Live demo**](https://dl508.github.io/classroom-quest-suite/) · [**Set it up (for admins)**](docs/ADMIN-SETUP-AND-PILOT.md) · [**Deploy to Google Cloud**](docs/IT-ADMIN-DEPLOYMENT-GUIDE.md) · [**Inclusive design**](docs/INCLUSIVE-DESIGN.md)
 
 </div>
 
