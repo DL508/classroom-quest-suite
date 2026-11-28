@@ -31,9 +31,9 @@ There are seven add-ons, all built on one shared progression engine, so a class 
 <img src="docs/images/screenshot-student.png" alt="Student quest board: level ring, XP bar, quest nodes, badges, and an always-visible next step" width="80%" />
 </div>
 
-## Why we built this for K–12
+## Why I built this for K–12 school
 
-Most classroom games pull students *out* of the tools a teacher already runs, create a second gradebook, and rank kids against each other on a public leaderboard. That's backwards for a middle-school classroom. We built Classroom Quest Suite on four convictions:
+Most classroom games pull students *out* of the tools a teacher already runs, create a second gradebook, and rank kids against each other on a public leaderboard. That's backwards for a middle-school classroom. I decided to built Classroom Quest Suite on four convictions:
 
 - **Motivation should live where the work lives.** If a tool makes a teacher manage a second system, it won't last. These add-ons attach to normal Google Classroom posts and pass grades back to the normal gradebook.
 - **No child should be ranked in public.** There are no leaderboards. Progress is measured against a student's own last effort; individual mastery and advisory reflections stay private to the student and teacher.
