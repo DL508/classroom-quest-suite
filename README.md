@@ -35,7 +35,7 @@ There are seven add-ons, all built on one shared progression engine, so a class 
 
 Most classroom games pull students *out* of the tools a teacher already runs, create a second gradebook, and rank kids against each other on a public leaderboard. That's backwards for a middle-school classroom. We built Classroom Quest Suite on four convictions:
 
-- **Motivation should live where the work lives.** If a tool makes a teacher manage a second system, it won't last. These add-ons attach to normal Classroom posts and pass grades back to the normal gradebook.
+- **Motivation should live where the work lives.** If a tool makes a teacher manage a second system, it won't last. These add-ons attach to normal Google Classroom posts and pass grades back to the normal gradebook.
 - **No child should be ranked in public.** There are no leaderboards. Progress is measured against a student's own last effort; individual mastery and advisory reflections stay private to the student and teacher.
 - **Effort deserves points, not just speed.** Revising, persisting, and helping a peer earn as much as getting it right the first time — which is exactly what grades 6–8 need to build confidence.
 - **Inclusion is a default, not an upgrade.** Neurodivergent and motor-different students are in every mainstream class, so an always-visible next step, forgiving streaks, optional timers, and student-controlled accessibility options are built into every screen — grounded in the [CAST UDL Guidelines 3.0](https://udlguidelines.cast.org/) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/). See [`docs/INCLUSIVE-DESIGN.md`](docs/INCLUSIVE-DESIGN.md).
